@@ -1,0 +1,96 @@
+# ONNX model contract
+
+The compiled artifact is a small float32 ONNX graph at
+`models/zrima-scoring.onnx` (opset 17). It implements exactly the numeric
+`Ranker.score` step exported from `zrima.ranking`.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `models/zrima-scoring.onnx` | Executable scoring graph |
+| `models/manifest.json` | Metadata, tensor contract, weight order, SHA-256 |
+| `sdks/rust/models/zrima-scoring.onnx` | Copy embedded into the Rust crate |
+| `sdks/typescript/models/zrima-scoring.onnx` | Copy bundled in the npm package |
+| `docs/public/zrima-scoring.onnx` | Download copy served by this docs site |
+
+All copies are byte-identical and are refreshed by the exporter.
+
+## Inputs and outputs
+
+The graph has dynamic `batch` and `max_tags` dimensions, so callers can score any
+number of videos with varying tag counts in a single call.
+
+| Tensor | Type | Shape | Meaning |
+| --- | --- | --- | --- |
+| `tag_interest` | float32 | `[batch, max_tags]` | User interest for each real tag; padding zeros |
+| `tag_mask` | float32 | `[batch, max_tags]` | `1.0` for real tag slots, `0.0` for padding |
+| `views` | float32 | `[batch]` | Lifetime views |
+| `likes` | float32 | `[batch]` | Lifetime likes |
+| `shares` | float32 | `[batch]` | Lifetime shares |
+| `age_secs` | float32 | `[batch]` | `now - created_at` in seconds |
+| `relationship` | float32 | `[batch]` | `1.0` if creator followed, else `0.0` |
+| `weights` | float32 | `[5]` | Weights in the order below |
+
+| Output | Type | Shape | Meaning |
+| --- | --- | --- | --- |
+| `score` | float32 | `[batch]` | Recommendation score per video |
+
+`weights` order is **interest, engagement, popularity, freshness,
+relationship**. Default values are `0.35, 0.25, 0.10, 0.15, 0.15`.
+
+## Graph semantics
+
+```text
+tag_count    = max(sum(tag_mask, axis=1), 1)
+interest     = sum(tag_interest * tag_mask, axis=1) / tag_count
+engagement   = clamp((likes + shares * 2) / (views + 10), 0, 1)
+popularity   = clamp(log1p(views) / 20, 0, 1)
+age_hours    = max(age_secs, 0) / 3600
+freshness    = exp(-age_hours / 72)
+score        = interest * weights[0]
+             + engagement * weights[1]
+             + popularity * weights[2]
+             + freshness * weights[3]
+             + relationship * weights[4]
+```
+
+This matches the legacy Rust `Ranker::score` formula and the Python reference
+core. Padding slots masked to zero do not affect the tag mean; videos with no
+tags score zero interest because the denominator is clamped to `1`.
+
+## Exporting
+
+The exporter expresses the same formula as a `torch.nn.Module`, exports it with
+dynamic batch and tag axes, verifies metadata, records the SHA-256 in
+`models/manifest.json`, and syncs the artifact into both SDKs and the docs site:
+
+```bash
+.venv/bin/python core/scripts/export_onnx.py
+```
+
+The exporter is deterministic and uses the default weight vector as an example
+input; custom weights are passed to the graph at inference time through the
+`weights` input.
+
+## Runtime loading
+
+- **Rust SDK:** the model bytes are embedded at compile time with
+  `include_bytes!` into the `zrima` crate. `Ranker::new()` builds an ONNX Runtime
+  session from those bytes once; custom models can be loaded with
+  `Ranker::from_model_file` or `Ranker::from_model_bytes`. Execution uses `ort`
+  with CPU execution and no Python dependency.
+- **TypeScript SDK:** the package ships `models/zrima-scoring.onnx`.
+  `Ranker.create()` resolves it relative to the installed package and opens an
+  `onnxruntime-node` inference session; no Python dependency. Override with
+  `modelPath`, raw bytes via `Ranker.createFromBytes`, or the
+  `ZRIMA_MODEL_PATH` environment variable.
+
+## Error behaviour
+
+Both SDKs surface model-load and inference failures as structured errors:
+`ZrimaError::ModelLoad` / `ZrimaError::Inference` in Rust and `ZrimaError` with
+codes `MODEL_LOAD` / `INFERENCE` in TypeScript. In Rust, infallible convenience
+constructors and methods panic on unexpected failure, while `try_new`,
+`try_score`, `try_rank`, and `try_generate` return `Result` for callers that
+need explicit error handling.

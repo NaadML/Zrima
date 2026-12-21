@@ -1,0 +1,1499 @@
+{
+  "baseFeeds": [
+    {
+      "cursor": 0,
+      "limit": 3,
+      "nextCursor": 3,
+      "videoIds": [
+        "v1",
+        "v10",
+        "v9"
+      ]
+    },
+    {
+      "cursor": 3,
+      "limit": 3,
+      "nextCursor": 6,
+      "videoIds": [
+        "v3",
+        "v11",
+        "v5"
+      ]
+    },
+    {
+      "cursor": 6,
+      "limit": 3,
+      "nextCursor": 9,
+      "videoIds": [
+        "v2",
+        "v12",
+        "v4"
+      ]
+    },
+    {
+      "cursor": 9,
+      "limit": 3,
+      "nextCursor": null,
+      "videoIds": [
+        "v6"
+      ]
+    }
+  ],
+  "baseScores": [
+    {
+      "bits": 1060452754,
+      "score": 0.7079097032546997,
+      "videoId": "v1"
+    },
+    {
+      "bits": 1048713924,
+      "score": 0.2541104555130005,
+      "videoId": "v2"
+    },
+    {
+      "bits": 1057451324,
+      "score": 0.529010534286499,
+      "videoId": "v3"
+    },
+    {
+      "bits": 1050672716,
+      "score": 0.31248700618743896,
+      "videoId": "v4"
+    },
+    {
+      "bits": 1057068963,
+      "score": 0.5062200427055359,
+      "videoId": "v5"
+    },
+    {
+      "bits": 1035332845,
+      "score": 0.08883080631494522,
+      "videoId": "v6"
+    },
+    {
+      "bits": 1053160536,
+      "score": 0.3866298198699951,
+      "videoId": "v7"
+    },
+    {
+      "bits": 1049407878,
+      "score": 0.2747918963432312,
+      "videoId": "v8"
+    },
+    {
+      "bits": 1057844802,
+      "score": 0.5524636507034302,
+      "videoId": "v9"
+    },
+    {
+      "bits": 1058213209,
+      "score": 0.5744224190711975,
+      "videoId": "v10"
+    },
+    {
+      "bits": 1054784638,
+      "score": 0.43503183126449585,
+      "videoId": "v11"
+    },
+    {
+      "bits": 1051536990,
+      "score": 0.33824437856674194,
+      "videoId": "v12"
+    }
+  ],
+  "baseVideos": [
+    {
+      "category": "technology",
+      "createdAt": 1700000000,
+      "creatorId": "creator1",
+      "durationSecs": 45,
+      "id": "v1",
+      "likes": 2000,
+      "shares": 300,
+      "tags": [
+        "programming",
+        "rust"
+      ],
+      "views": 10000
+    },
+    {
+      "category": "sports",
+      "createdAt": 1699990000,
+      "creatorId": "creator2",
+      "durationSecs": 30,
+      "id": "v2",
+      "likes": 5000,
+      "shares": 500,
+      "tags": [
+        "football",
+        "sports"
+      ],
+      "views": 50000
+    },
+    {
+      "category": "technology",
+      "createdAt": 1699950000,
+      "creatorId": "creator3",
+      "durationSecs": 60,
+      "id": "v3",
+      "likes": 50,
+      "shares": 2,
+      "tags": [
+        "rust"
+      ],
+      "views": 200
+    },
+    {
+      "category": "food",
+      "createdAt": 1699800000,
+      "creatorId": "creator4",
+      "durationSecs": 90,
+      "id": "v4",
+      "likes": 100,
+      "shares": 10,
+      "tags": [
+        "cooking",
+        "easy",
+        "food",
+        "healthy",
+        "quick",
+        "recipe"
+      ],
+      "views": 1000
+    },
+    {
+      "category": "technology",
+      "createdAt": 1699999000,
+      "creatorId": "creator1",
+      "durationSecs": 120,
+      "id": "v5",
+      "likes": 1500,
+      "shares": 200,
+      "tags": [
+        "programming",
+        "web"
+      ],
+      "views": 30000
+    },
+    {
+      "category": "misc",
+      "createdAt": 1699700000,
+      "creatorId": "creator5",
+      "durationSecs": 15,
+      "id": "v6",
+      "likes": 20,
+      "shares": 1,
+      "tags": [],
+      "views": 500
+    },
+    {
+      "category": "sports",
+      "createdAt": 1699995000,
+      "creatorId": "creator2",
+      "durationSecs": 40,
+      "id": "v7",
+      "likes": 8000,
+      "shares": 1000,
+      "tags": [
+        "football",
+        "rust"
+      ],
+      "views": 100000
+    },
+    {
+      "category": "food",
+      "createdAt": 1699650000,
+      "creatorId": "creator3",
+      "durationSecs": 25,
+      "id": "v8",
+      "likes": 75,
+      "shares": 5,
+      "tags": [
+        "cooking"
+      ],
+      "views": 750
+    },
+    {
+      "category": "sports",
+      "createdAt": 1700000500,
+      "creatorId": "creator4",
+      "durationSecs": 55,
+      "id": "v9",
+      "likes": 250,
+      "shares": 25,
+      "tags": [
+        "rust",
+        "sports"
+      ],
+      "views": 2500
+    },
+    {
+      "category": "food",
+      "createdAt": 1700000000,
+      "creatorId": "creator6",
+      "durationSecs": 20,
+      "id": "v10",
+      "likes": 10,
+      "shares": 0,
+      "tags": [
+        "cooking"
+      ],
+      "views": 0
+    },
+    {
+      "category": "general",
+      "createdAt": 1700000200,
+      "creatorId": "creator5",
+      "durationSecs": 75,
+      "id": "v11",
+      "likes": 900,
+      "shares": 80,
+      "tags": [
+        "cooking",
+        "rust",
+        "sports"
+      ],
+      "views": 4200
+    },
+    {
+      "category": "sports",
+      "createdAt": 1699980000,
+      "creatorId": "creator6",
+      "durationSecs": 35,
+      "id": "v12",
+      "likes": 400,
+      "shares": 40,
+      "tags": [
+        "football",
+        "programming"
+      ],
+      "views": 8000
+    }
+  ],
+  "bulkFeeds": [
+    {
+      "cursor": 0,
+      "limit": 7,
+      "nextCursor": 7,
+      "videoIds": [
+        "b10",
+        "b15",
+        "b35",
+        "b40",
+        "b11",
+        "b41",
+        "b30"
+      ]
+    },
+    {
+      "cursor": 7,
+      "limit": 7,
+      "nextCursor": 14,
+      "videoIds": [
+        "b31",
+        "b21",
+        "b36",
+        "b26",
+        "b20",
+        "b25",
+        "b16"
+      ]
+    },
+    {
+      "cursor": 14,
+      "limit": 7,
+      "nextCursor": 21,
+      "videoIds": [
+        "b17",
+        "b07",
+        "b22",
+        "b12",
+        "b06",
+        "b03",
+        "b02"
+      ]
+    },
+    {
+      "cursor": 21,
+      "limit": 7,
+      "nextCursor": 28,
+      "videoIds": [
+        "b42",
+        "b32",
+        "b08",
+        "b19",
+        "b24",
+        "b27",
+        "b14"
+      ]
+    },
+    {
+      "cursor": 28,
+      "limit": 7,
+      "nextCursor": 35,
+      "videoIds": [
+        "b37",
+        "b04",
+        "b29",
+        "b33",
+        "b38",
+        "b09",
+        "b13"
+      ]
+    },
+    {
+      "cursor": 35,
+      "limit": 7,
+      "nextCursor": null,
+      "videoIds": [
+        "b18",
+        "b28",
+        "b43",
+        "b34",
+        "b23",
+        "b39",
+        "b44"
+      ]
+    }
+  ],
+  "bulkNow": 1700086400,
+  "bulkScores": [
+    {
+      "bits": 1054363458,
+      "score": 0.42247968912124634,
+      "videoId": "b00"
+    },
+    {
+      "bits": 1054139993,
+      "score": 0.41581991314888,
+      "videoId": "b01"
+    },
+    {
+      "bits": 1046226253,
+      "score": 0.21498604118824005,
+      "videoId": "b02"
+    },
+    {
+      "bits": 1052648699,
+      "score": 0.3713758885860443,
+      "videoId": "b03"
+    },
+    {
+      "bits": 1043448831,
+      "score": 0.1735992282629013,
+      "videoId": "b04"
+    },
+    {
+      "bits": 1054297150,
+      "score": 0.42050355672836304,
+      "videoId": "b05"
+    },
+    {
+      "bits": 1049520564,
+      "score": 0.27815020084381104,
+      "videoId": "b06"
+    },
+    {
+      "bits": 1052477267,
+      "score": 0.36626681685447693,
+      "videoId": "b07"
+    },
+    {
+      "bits": 1050381386,
+      "score": 0.3038046956062317,
+      "videoId": "b08"
+    },
+    {
+      "bits": 1043004470,
+      "score": 0.16697773337364197,
+      "videoId": "b09"
+    },
+    {
+      "bits": 1057154913,
+      "score": 0.5113430619239807,
+      "videoId": "b10"
+    },
+    {
+      "bits": 1050741202,
+      "score": 0.31452804803848267,
+      "videoId": "b11"
+    },
+    {
+      "bits": 1050336354,
+      "score": 0.302462637424469,
+      "videoId": "b12"
+    },
+    {
+      "bits": 1042854880,
+      "score": 0.1647486686706543,
+      "videoId": "b13"
+    },
+    {
+      "bits": 1051082066,
+      "score": 0.32468658685684204,
+      "videoId": "b14"
+    },
+    {
+      "bits": 1055408176,
+      "score": 0.4536147117614746,
+      "videoId": "b15"
+    },
+    {
+      "bits": 1048471885,
+      "score": 0.24844856560230255,
+      "videoId": "b16"
+    },
+    {
+      "bits": 1053462650,
+      "score": 0.3956335186958313,
+      "videoId": "b17"
+    },
+    {
+      "bits": 1041314732,
+      "score": 0.14179867506027222,
+      "videoId": "b18"
+    },
+    {
+      "bits": 1049078071,
+      "score": 0.2649628818035126,
+      "videoId": "b19"
+    },
+    {
+      "bits": 1050587531,
+      "score": 0.30994829535484314,
+      "videoId": "b20"
+    },
+    {
+      "bits": 1053624705,
+      "score": 0.40046313405036926,
+      "videoId": "b21"
+    },
+    {
+      "bits": 1052159418,
+      "score": 0.35679417848587036,
+      "videoId": "b22"
+    },
+    {
+      "bits": 1041005383,
+      "score": 0.13718901574611664,
+      "videoId": "b23"
+    },
+    {
+      "bits": 1052081144,
+      "score": 0.3544614315032959,
+      "videoId": "b24"
+    },
+    {
+      "bits": 1049932967,
+      "score": 0.29044076800346375,
+      "videoId": "b25"
+    },
+    {
+      "bits": 1051695611,
+      "score": 0.34297165274620056,
+      "videoId": "b26"
+    },
+    {
+      "bits": 1045301963,
+      "score": 0.2012130469083786,
+      "videoId": "b27"
+    },
+    {
+      "bits": 1049731890,
+      "score": 0.28444820642471313,
+      "videoId": "b28"
+    },
+    {
+      "bits": 1050148429,
+      "score": 0.29686203598976135,
+      "videoId": "b29"
+    },
+    {
+      "bits": 1049848366,
+      "score": 0.28791946172714233,
+      "videoId": "b30"
+    },
+    {
+      "bits": 1054640519,
+      "score": 0.4307367503643036,
+      "videoId": "b31"
+    },
+    {
+      "bits": 1043786959,
+      "score": 0.17863772809505463,
+      "videoId": "b32"
+    },
+    {
+      "bits": 1047559940,
+      "score": 0.23485952615737915,
+      "videoId": "b33"
+    },
+    {
+      "bits": 1042583645,
+      "score": 0.16070695221424103,
+      "videoId": "b34"
+    },
+    {
+      "bits": 1054890482,
+      "score": 0.4381862282752991,
+      "videoId": "b35"
+    },
+    {
+      "bits": 1052751794,
+      "score": 0.37444835901260376,
+      "videoId": "b36"
+    },
+    {
+      "bits": 1043517689,
+      "score": 0.17462529242038727,
+      "videoId": "b37"
+    },
+    {
+      "bits": 1051113798,
+      "score": 0.3256322741508484,
+      "videoId": "b38"
+    },
+    {
+      "bits": 1040715522,
+      "score": 0.13286975026130676,
+      "videoId": "b39"
+    },
+    {
+      "bits": 1052977297,
+      "score": 0.3811688721179962,
+      "videoId": "b40"
+    },
+    {
+      "bits": 1050660379,
+      "score": 0.31211933493614197,
+      "videoId": "b41"
+    },
+    {
+      "bits": 1051226345,
+      "score": 0.32898643612861633,
+      "videoId": "b42"
+    },
+    {
+      "bits": 1049111784,
+      "score": 0.26596760749816895,
+      "videoId": "b43"
+    },
+    {
+      "bits": 1040766030,
+      "score": 0.13362237811088562,
+      "videoId": "b44"
+    }
+  ],
+  "bulkVideos": [
+    {
+      "category": "cat0",
+      "createdAt": 1700000000,
+      "creatorId": "creator_0",
+      "durationSecs": 20,
+      "id": "b00",
+      "likes": 0,
+      "shares": 0,
+      "tags": [
+        "tag0"
+      ],
+      "views": 0
+    },
+    {
+      "category": "cat1",
+      "createdAt": 1699996400,
+      "creatorId": "creator_1",
+      "durationSecs": 31,
+      "id": "b01",
+      "likes": 260,
+      "shares": 35,
+      "tags": [
+        "tag1",
+        "tag3"
+      ],
+      "views": 37000
+    },
+    {
+      "category": "cat2",
+      "createdAt": 1699992800,
+      "creatorId": "creator_2",
+      "durationSecs": 42,
+      "id": "b02",
+      "likes": 520,
+      "shares": 20,
+      "tags": [
+        "tag2",
+        "tag6"
+      ],
+      "views": 74000
+    },
+    {
+      "category": "cat3",
+      "createdAt": 1699989200,
+      "creatorId": "creator_3",
+      "durationSecs": 53,
+      "id": "b03",
+      "likes": 780,
+      "shares": 5,
+      "tags": [
+        "tag2",
+        "tag3"
+      ],
+      "views": 10000
+    },
+    {
+      "category": "cat0",
+      "createdAt": 1699985600,
+      "creatorId": "creator_4",
+      "durationSecs": 64,
+      "id": "b04",
+      "likes": 40,
+      "shares": 40,
+      "tags": [
+        "tag4",
+        "tag5"
+      ],
+      "views": 47000
+    },
+    {
+      "category": "cat1",
+      "createdAt": 1699982000,
+      "creatorId": "creator_5",
+      "durationSecs": 75,
+      "id": "b05",
+      "likes": 300,
+      "shares": 25,
+      "tags": [
+        "tag0",
+        "tag1"
+      ],
+      "views": 84000
+    },
+    {
+      "category": "cat2",
+      "createdAt": 1699978400,
+      "creatorId": "creator_6",
+      "durationSecs": 86,
+      "id": "b06",
+      "likes": 560,
+      "shares": 10,
+      "tags": [
+        "tag1",
+        "tag4"
+      ],
+      "views": 20000
+    },
+    {
+      "category": "cat3",
+      "createdAt": 1699974800,
+      "creatorId": "creator_0",
+      "durationSecs": 97,
+      "id": "b07",
+      "likes": 820,
+      "shares": 45,
+      "tags": [
+        "tag0",
+        "tag2"
+      ],
+      "views": 57000
+    },
+    {
+      "category": "cat0",
+      "createdAt": 1699971200,
+      "creatorId": "creator_1",
+      "durationSecs": 108,
+      "id": "b08",
+      "likes": 80,
+      "shares": 30,
+      "tags": [
+        "tag3"
+      ],
+      "views": 94000
+    },
+    {
+      "category": "cat1",
+      "createdAt": 1699967600,
+      "creatorId": "creator_2",
+      "durationSecs": 119,
+      "id": "b09",
+      "likes": 340,
+      "shares": 15,
+      "tags": [
+        "tag4",
+        "tag6"
+      ],
+      "views": 30000
+    },
+    {
+      "category": "cat2",
+      "createdAt": 1699964000,
+      "creatorId": "creator_3",
+      "durationSecs": 30,
+      "id": "b10",
+      "likes": 600,
+      "shares": 0,
+      "tags": [
+        "tag0",
+        "tag2"
+      ],
+      "views": 67000
+    },
+    {
+      "category": "cat3",
+      "createdAt": 1699960400,
+      "creatorId": "creator_4",
+      "durationSecs": 41,
+      "id": "b11",
+      "likes": 860,
+      "shares": 35,
+      "tags": [
+        "tag1",
+        "tag5"
+      ],
+      "views": 3000
+    },
+    {
+      "category": "cat0",
+      "createdAt": 1699956800,
+      "creatorId": "creator_5",
+      "durationSecs": 52,
+      "id": "b12",
+      "likes": 120,
+      "shares": 20,
+      "tags": [
+        "tag1",
+        "tag2"
+      ],
+      "views": 40000
+    },
+    {
+      "category": "cat1",
+      "createdAt": 1699953200,
+      "creatorId": "creator_6",
+      "durationSecs": 63,
+      "id": "b13",
+      "likes": 380,
+      "shares": 5,
+      "tags": [
+        "tag3",
+        "tag4"
+      ],
+      "views": 77000
+    },
+    {
+      "category": "cat2",
+      "createdAt": 1699949600,
+      "creatorId": "creator_0",
+      "durationSecs": 74,
+      "id": "b14",
+      "likes": 640,
+      "shares": 40,
+      "tags": [
+        "tag0",
+        "tag4"
+      ],
+      "views": 13000
+    },
+    {
+      "category": "cat3",
+      "createdAt": 1699946000,
+      "creatorId": "creator_1",
+      "durationSecs": 85,
+      "id": "b15",
+      "likes": 900,
+      "shares": 25,
+      "tags": [
+        "tag0",
+        "tag3"
+      ],
+      "views": 50000
+    },
+    {
+      "category": "cat0",
+      "createdAt": 1699942400,
+      "creatorId": "creator_2",
+      "durationSecs": 96,
+      "id": "b16",
+      "likes": 160,
+      "shares": 10,
+      "tags": [
+        "tag1",
+        "tag6"
+      ],
+      "views": 87000
+    },
+    {
+      "category": "cat1",
+      "createdAt": 1699938800,
+      "creatorId": "creator_3",
+      "durationSecs": 107,
+      "id": "b17",
+      "likes": 420,
+      "shares": 45,
+      "tags": [
+        "tag2"
+      ],
+      "views": 23000
+    },
+    {
+      "category": "cat2",
+      "createdAt": 1699935200,
+      "creatorId": "creator_4",
+      "durationSecs": 118,
+      "id": "b18",
+      "likes": 680,
+      "shares": 30,
+      "tags": [
+        "tag3",
+        "tag5"
+      ],
+      "views": 60000
+    },
+    {
+      "category": "cat3",
+      "createdAt": 1699931600,
+      "creatorId": "creator_5",
+      "durationSecs": 29,
+      "id": "b19",
+      "likes": 940,
+      "shares": 15,
+      "tags": [
+        "tag1",
+        "tag4"
+      ],
+      "views": 97000
+    },
+    {
+      "category": "cat0",
+      "createdAt": 1699928000,
+      "creatorId": "creator_6",
+      "durationSecs": 40,
+      "id": "b20",
+      "likes": 200,
+      "shares": 0,
+      "tags": [
+        "tag0",
+        "tag4"
+      ],
+      "views": 33000
+    },
+    {
+      "category": "cat1",
+      "createdAt": 1699924400,
+      "creatorId": "creator_0",
+      "durationSecs": 51,
+      "id": "b21",
+      "likes": 460,
+      "shares": 35,
+      "tags": [
+        "tag0",
+        "tag1"
+      ],
+      "views": 70000
+    },
+    {
+      "category": "cat2",
+      "createdAt": 1699920800,
+      "creatorId": "creator_1",
+      "durationSecs": 62,
+      "id": "b22",
+      "likes": 720,
+      "shares": 20,
+      "tags": [
+        "tag2",
+        "tag3"
+      ],
+      "views": 6000
+    },
+    {
+      "category": "cat3",
+      "createdAt": 1699917200,
+      "creatorId": "creator_2",
+      "durationSecs": 73,
+      "id": "b23",
+      "likes": 980,
+      "shares": 5,
+      "tags": [
+        "tag3",
+        "tag6"
+      ],
+      "views": 43000
+    },
+    {
+      "category": "cat0",
+      "createdAt": 1699913600,
+      "creatorId": "creator_3",
+      "durationSecs": 84,
+      "id": "b24",
+      "likes": 240,
+      "shares": 40,
+      "tags": [
+        "tag2",
+        "tag4"
+      ],
+      "views": 80000
+    },
+    {
+      "category": "cat1",
+      "createdAt": 1699910000,
+      "creatorId": "creator_4",
+      "durationSecs": 95,
+      "id": "b25",
+      "likes": 500,
+      "shares": 25,
+      "tags": [
+        "tag0",
+        "tag5"
+      ],
+      "views": 16000
+    },
+    {
+      "category": "cat2",
+      "createdAt": 1699906400,
+      "creatorId": "creator_5",
+      "durationSecs": 106,
+      "id": "b26",
+      "likes": 760,
+      "shares": 10,
+      "tags": [
+        "tag1"
+      ],
+      "views": 53000
+    },
+    {
+      "category": "cat3",
+      "createdAt": 1699902800,
+      "creatorId": "creator_6",
+      "durationSecs": 117,
+      "id": "b27",
+      "likes": 20,
+      "shares": 45,
+      "tags": [
+        "tag2",
+        "tag4"
+      ],
+      "views": 90000
+    },
+    {
+      "category": "cat0",
+      "createdAt": 1699899200,
+      "creatorId": "creator_0",
+      "durationSecs": 28,
+      "id": "b28",
+      "likes": 280,
+      "shares": 30,
+      "tags": [
+        "tag0",
+        "tag3"
+      ],
+      "views": 26000
+    },
+    {
+      "category": "cat1",
+      "createdAt": 1699895600,
+      "creatorId": "creator_1",
+      "durationSecs": 39,
+      "id": "b29",
+      "likes": 540,
+      "shares": 15,
+      "tags": [
+        "tag3",
+        "tag4"
+      ],
+      "views": 63000
+    },
+    {
+      "category": "cat2",
+      "createdAt": 1699892000,
+      "creatorId": "creator_2",
+      "durationSecs": 50,
+      "id": "b30",
+      "likes": 800,
+      "shares": 0,
+      "tags": [
+        "tag0",
+        "tag6"
+      ],
+      "views": 100000
+    },
+    {
+      "category": "cat3",
+      "createdAt": 1699888400,
+      "creatorId": "creator_3",
+      "durationSecs": 61,
+      "id": "b31",
+      "likes": 60,
+      "shares": 35,
+      "tags": [
+        "tag1",
+        "tag2"
+      ],
+      "views": 36000
+    },
+    {
+      "category": "cat0",
+      "createdAt": 1699884800,
+      "creatorId": "creator_4",
+      "durationSecs": 72,
+      "id": "b32",
+      "likes": 320,
+      "shares": 20,
+      "tags": [
+        "tag2",
+        "tag5"
+      ],
+      "views": 73000
+    },
+    {
+      "category": "cat1",
+      "createdAt": 1699881200,
+      "creatorId": "creator_5",
+      "durationSecs": 83,
+      "id": "b33",
+      "likes": 580,
+      "shares": 5,
+      "tags": [
+        "tag1",
+        "tag3"
+      ],
+      "views": 9000
+    },
+    {
+      "category": "cat2",
+      "createdAt": 1699877600,
+      "creatorId": "creator_6",
+      "durationSecs": 94,
+      "id": "b34",
+      "likes": 840,
+      "shares": 40,
+      "tags": [
+        "tag4"
+      ],
+      "views": 46000
+    },
+    {
+      "category": "cat3",
+      "createdAt": 1699874000,
+      "creatorId": "creator_0",
+      "durationSecs": 105,
+      "id": "b35",
+      "likes": 100,
+      "shares": 25,
+      "tags": [
+        "tag0"
+      ],
+      "views": 83000
+    },
+    {
+      "category": "cat0",
+      "createdAt": 1699870400,
+      "creatorId": "creator_1",
+      "durationSecs": 116,
+      "id": "b36",
+      "likes": 360,
+      "shares": 10,
+      "tags": [
+        "tag1",
+        "tag3"
+      ],
+      "views": 19000
+    },
+    {
+      "category": "cat1",
+      "createdAt": 1699866800,
+      "creatorId": "creator_2",
+      "durationSecs": 27,
+      "id": "b37",
+      "likes": 620,
+      "shares": 45,
+      "tags": [
+        "tag2",
+        "tag6"
+      ],
+      "views": 56000
+    },
+    {
+      "category": "cat2",
+      "createdAt": 1699863200,
+      "creatorId": "creator_3",
+      "durationSecs": 38,
+      "id": "b38",
+      "likes": 880,
+      "shares": 30,
+      "tags": [
+        "tag2",
+        "tag3"
+      ],
+      "views": 93000
+    },
+    {
+      "category": "cat3",
+      "createdAt": 1699859600,
+      "creatorId": "creator_4",
+      "durationSecs": 49,
+      "id": "b39",
+      "likes": 140,
+      "shares": 15,
+      "tags": [
+        "tag4",
+        "tag5"
+      ],
+      "views": 29000
+    },
+    {
+      "category": "cat0",
+      "createdAt": 1699856000,
+      "creatorId": "creator_5",
+      "durationSecs": 60,
+      "id": "b40",
+      "likes": 400,
+      "shares": 0,
+      "tags": [
+        "tag0",
+        "tag1"
+      ],
+      "views": 66000
+    },
+    {
+      "category": "cat1",
+      "createdAt": 1699852400,
+      "creatorId": "creator_6",
+      "durationSecs": 71,
+      "id": "b41",
+      "likes": 660,
+      "shares": 35,
+      "tags": [
+        "tag1",
+        "tag4"
+      ],
+      "views": 2000
+    },
+    {
+      "category": "cat2",
+      "createdAt": 1699848800,
+      "creatorId": "creator_0",
+      "durationSecs": 82,
+      "id": "b42",
+      "likes": 920,
+      "shares": 20,
+      "tags": [
+        "tag0",
+        "tag2"
+      ],
+      "views": 39000
+    },
+    {
+      "category": "cat3",
+      "createdAt": 1699845200,
+      "creatorId": "creator_1",
+      "durationSecs": 93,
+      "id": "b43",
+      "likes": 180,
+      "shares": 5,
+      "tags": [
+        "tag3"
+      ],
+      "views": 76000
+    },
+    {
+      "category": "cat0",
+      "createdAt": 1699841600,
+      "creatorId": "creator_2",
+      "durationSecs": 104,
+      "id": "b44",
+      "likes": 440,
+      "shares": 40,
+      "tags": [
+        "tag4",
+        "tag6"
+      ],
+      "views": 12000
+    }
+  ],
+  "creatorIndex": {
+    "creator1": [
+      "v1",
+      "v5"
+    ],
+    "creator2": [
+      "v2",
+      "v7"
+    ],
+    "creator3": [
+      "v3",
+      "v8"
+    ],
+    "creator4": [
+      "v4",
+      "v9"
+    ],
+    "creator5": [
+      "v11",
+      "v6"
+    ],
+    "creator6": [
+      "v10",
+      "v12"
+    ]
+  },
+  "generatedBy": "legacy rust zrima engine (commit 88a250c)",
+  "metrics": {
+    "clicks": 25,
+    "completedViews": 2,
+    "ctr": 0.25,
+    "impressions": 100,
+    "likes": 1,
+    "skips": 1
+  },
+  "now": 1700001000,
+  "optimized": [
+    {
+      "bits": 1060452754,
+      "score": 0.7079097032546997,
+      "videoId": "v1"
+    },
+    {
+      "bits": 1058213209,
+      "score": 0.5744224190711975,
+      "videoId": "v10"
+    },
+    {
+      "bits": 1057844802,
+      "score": 0.5524636507034302,
+      "videoId": "v9"
+    },
+    {
+      "bits": 1057451324,
+      "score": 0.529010534286499,
+      "videoId": "v3"
+    },
+    {
+      "bits": 1054784638,
+      "score": 0.43503183126449585,
+      "videoId": "v11"
+    },
+    {
+      "bits": 1053160536,
+      "score": 0.3866298198699951,
+      "videoId": "v7"
+    }
+  ],
+  "profile": {
+    "events": [
+      {
+        "kind": "view",
+        "videoId": "v1",
+        "watchDurationSecs": 40
+      },
+      {
+        "kind": "view",
+        "videoId": "v1",
+        "watchDurationSecs": 44
+      },
+      {
+        "kind": "like",
+        "videoId": "v1"
+      },
+      {
+        "kind": "share",
+        "videoId": "v2"
+      },
+      {
+        "kind": "save",
+        "videoId": "v4"
+      },
+      {
+        "kind": "skip",
+        "videoId": "v3"
+      },
+      {
+        "kind": "dislike",
+        "videoId": "v5"
+      }
+    ],
+    "result": {
+      "followedCreators": [],
+      "id": "profile_user",
+      "interests": {
+        "cooking": 0.20000000298023224,
+        "easy": 0.20000000298023224,
+        "food": 0.20000000298023224,
+        "football": 0.25,
+        "healthy": 0.20000000298023224,
+        "programming": 0.17500001192092896,
+        "quick": 0.20000000298023224,
+        "recipe": 0.20000000298023224,
+        "rust": 0.2750000059604645,
+        "sports": 0.25,
+        "web": 0.0
+      },
+      "likedVideos": [
+        "v1"
+      ],
+      "skippedVideos": [
+        "v3"
+      ],
+      "watchedVideos": [
+        "v1",
+        "v2",
+        "v3",
+        "v4",
+        "v5"
+      ]
+    }
+  },
+  "ranked": [
+    {
+      "bits": 1060452754,
+      "score": 0.7079097032546997,
+      "videoId": "v1"
+    },
+    {
+      "bits": 1058213209,
+      "score": 0.5744224190711975,
+      "videoId": "v10"
+    },
+    {
+      "bits": 1057844802,
+      "score": 0.5524636507034302,
+      "videoId": "v9"
+    },
+    {
+      "bits": 1057451324,
+      "score": 0.529010534286499,
+      "videoId": "v3"
+    },
+    {
+      "bits": 1057068963,
+      "score": 0.5062200427055359,
+      "videoId": "v5"
+    },
+    {
+      "bits": 1054784638,
+      "score": 0.43503183126449585,
+      "videoId": "v11"
+    },
+    {
+      "bits": 1053160536,
+      "score": 0.3866298198699951,
+      "videoId": "v7"
+    },
+    {
+      "bits": 1051536990,
+      "score": 0.33824437856674194,
+      "videoId": "v12"
+    },
+    {
+      "bits": 1050672716,
+      "score": 0.31248700618743896,
+      "videoId": "v4"
+    },
+    {
+      "bits": 1049407878,
+      "score": 0.2747918963432312,
+      "videoId": "v8"
+    },
+    {
+      "bits": 1048713924,
+      "score": 0.2541104555130005,
+      "videoId": "v2"
+    },
+    {
+      "bits": 1035332845,
+      "score": 0.08883080631494522,
+      "videoId": "v6"
+    }
+  ],
+  "tagIndex": {
+    "cooking": [
+      "v10",
+      "v11",
+      "v4",
+      "v8"
+    ],
+    "easy": [
+      "v4"
+    ],
+    "food": [
+      "v4"
+    ],
+    "football": [
+      "v12",
+      "v2",
+      "v7"
+    ],
+    "healthy": [
+      "v4"
+    ],
+    "programming": [
+      "v1",
+      "v12",
+      "v5"
+    ],
+    "quick": [
+      "v4"
+    ],
+    "recipe": [
+      "v4"
+    ],
+    "rust": [
+      "v1",
+      "v11",
+      "v3",
+      "v7",
+      "v9"
+    ],
+    "sports": [
+      "v11",
+      "v2",
+      "v9"
+    ],
+    "web": [
+      "v5"
+    ]
+  },
+  "users": [
+    {
+      "followedCreators": [
+        "creator1",
+        "creator4"
+      ],
+      "id": "user1",
+      "interests": {
+        "cooking": 0.5,
+        "programming": 0.800000011920929,
+        "rust": 0.8999999761581421,
+        "sports": 0.15000000596046448
+      },
+      "likedVideos": [
+        "v1"
+      ],
+      "skippedVideos": [
+        "v8"
+      ],
+      "watchedVideos": [
+        "v7"
+      ]
+    },
+    {
+      "followedCreators": [
+        "creator_1",
+        "creator_3"
+      ],
+      "id": "bulk_user",
+      "interests": {
+        "tag0": 0.8999999761581421,
+        "tag1": 0.6000000238418579,
+        "tag2": 0.30000001192092896,
+        "tag4": 0.10000000149011612
+      },
+      "likedVideos": [],
+      "skippedVideos": [
+        "b01"
+      ],
+      "watchedVideos": [
+        "b00",
+        "b05"
+      ]
+    }
+  ]
+}

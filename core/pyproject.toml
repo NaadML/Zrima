@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "zrima"
+version = "0.1.0"
+description = "Zrima - shared recommendation engine reference core (Python)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+export = [
+    "numpy>=1.26",
+    "onnx>=1.17",
+    "onnxruntime>=1.20",
+    "torch>=2.6",
+]
+dev = [
+    "numpy>=1.26",
+    "onnx>=1.17",
+    "onnxruntime>=1.20",
+    "pytest>=8",
+    "torch>=2.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["zrima"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

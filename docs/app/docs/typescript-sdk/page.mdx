@@ -1,0 +1,136 @@
+# TypeScript SDK
+
+`@zrima/sdk` in `sdks/typescript` is a native TypeScript implementation of the
+engine. It bundles the ONNX scoring model and calls it through `onnxruntime-node`,
+so applications only need Node.js 18 or newer. No Python runtime or Python
+package is required.
+
+## Install
+
+Within this monorepo, reference the SDK package directly:
+
+```json
+{
+  "dependencies": {
+    "@zrima/sdk": "file:../sdks/typescript"
+  }
+}
+```
+
+```bash
+npm install
+```
+
+The package ships compiled ESM JavaScript and type declarations in `dist/` plus
+`models/zrima-scoring.onnx`. Runtime dependency: `onnxruntime-node`.
+
+## Generate a feed
+
+```ts
+import {
+  FeedEngine,
+  UserProfile,
+  VideoIndex,
+  type Video,
+} from "@zrima/sdk";
+
+const engine = await FeedEngine.create(); // loads the bundled ONNX model once
+
+const index = VideoIndex.build(videos);
+
+const user = UserProfile.new("user-1");
+user.interests.set("rust", 0.6);
+user.followedCreators.add("c1");
+
+const page = await engine.generate(user, videos, index, 20, 0, now);
+console.log(page.videos.map((v) => v.id), page.nextCursor);
+```
+
+`Video` is a plain object with `id`, `creatorId`, `category`, `views`, `likes`,
+`shares`, `durationSecs`, `createdAt`, and `tags: Set<string>`.
+
+## One-shot helper
+
+For scripts and tools that just need one page, use `generateFeed`. It builds the
+index and engine for you (reuse `FeedEngine.create()` in hot paths):
+
+```ts
+import { generateFeed } from "@zrima/sdk";
+
+const page = await generateFeed({
+  user,
+  videos,
+  limit: 20,
+  cursor: 0,
+  now,
+  // optional: weights, modelPath, index
+});
+```
+
+The default `now` is the current Unix time in seconds, and the default limit is
+`20`.
+
+## Score and rank directly
+
+```ts
+import { Ranker } from "@zrima/sdk";
+
+const ranker = await Ranker.create({
+  weights: {
+    interest: 0.1,
+    engagement: 0.4,
+    popularity: 0.2,
+    freshness: 0.05,
+    relationship: 0.25,
+  },
+});
+
+const score = await ranker.score(user, video, now);
+const ranked = await ranker.rank(user, videos, now);
+const scores = await ranker.scoreBatch(user, videos, now);
+```
+
+All inference methods are asynchronous because ONNX Runtime executes asynchronously.
+`DEFAULT_WEIGHTS` has `interest: 0.35`, `engagement: 0.25`, `popularity: 0.1`,
+`freshness: 0.15`, `relationship: 0.15`.
+
+## Model resolution and errors
+
+- **Bundled model:** resolved relative to the installed package at
+  `models/zrima-scoring.onnx`.
+- **Explicit path:** pass `modelPath` to `Ranker.create()` or
+  `FeedEngine.create()`.
+- **Environment override:** set `ZRIMA_MODEL_PATH` before creating a ranker.
+- **In-memory bytes:** use `Ranker.createFromBytes(uint8Array, options)`.
+
+Failures throw `ZrimaError` with `code` set to `MODEL_LOAD`, `INFERENCE`,
+`MODEL_IO`, or `INVALID_ARGUMENT`. Original runtime errors are attached as
+`cause` where available.
+
+## API surface
+
+| Area | Exports |
+| --- | --- |
+| Domain | `UserProfile`, `cloneVideo`, types `Video`, `Interaction`, `InteractionEvent` |
+| Indexing | `VideoIndex` (`build`, `getByTag`, `getByCreator`) |
+| Retrieval | `CandidateRetriever.retrieve` |
+| Ranking | `Ranker`, `DEFAULT_WEIGHTS`, types `Weights`, `RankerOptions`, `ScoredVideo` |
+| Optimization | `FeedOptimizer.diversify` |
+| Feed | `FeedEngine`, `generateFeed`, types `FeedPage`, `FeedEngineOptions`, `GenerateFeedInput` |
+| Profiling | `ProfileProcessor.process` |
+| Analytics | `FeedMetrics` (`record`, `clickThroughRate`) |
+| Errors | `ZrimaError` |
+
+Interactions are discriminated unions on `type`: `{ type: "view"; watchDurationSecs }`,
+`{ type: "like" }`, `{ type: "share" }`, `{ type: "save" }`, `{ type: "skip" }`,
+and `{ type: "dislike" }`.
+
+## Example and tests
+
+```bash
+cd examples/typescript && npm install && npm start
+cd sdks/typescript && npm install && npm test
+```
+
+The test suite loads `models/conformance.json` and verifies the SDK against the
+legacy fixture, including one-shot `generateFeed` and model-load error handling.

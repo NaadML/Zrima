@@ -1,0 +1,105 @@
+# Python reference core
+
+`core/zrima` is a 1:1 port of the legacy Rust engine (commit `88a250c`). It is
+the executable specification for the SDKs and the source for the ONNX model. The
+port intentionally preserves existing behaviour and structure, including empty
+placeholder modules, rather than fixing or improving the model.
+
+## Module map
+
+The Python package mirrors the legacy `src/` tree one file per Rust module:
+
+| Legacy Rust | Python core |
+| --- | --- |
+| `src/lib.rs` | `zrima/__init__.py` |
+| `src/domain/{video,user,interaction}.rs` | `zrima/domain/{video,user,interaction}.py` |
+| `src/indexing/mod.rs` | `zrima/indexing/__init__.py` |
+| `src/retrieval/mod.rs` | `zrima/retrieval/__init__.py` |
+| `src/ranking/mod.rs` | `zrima/ranking/__init__.py` |
+| `src/optimization/mod.rs` | `zrima/optimization/__init__.py` |
+| `src/feed/mod.rs` | `zrima/feed/__init__.py` |
+| `src/profiling/mod.rs` | `zrima/profiling/__init__.py` |
+| `src/analytics/mod.rs` | `zrima/analytics/__init__.py` |
+
+The empty files from the legacy tree (`ranking/top_k.py`,
+`retrieval/trending.py`, `profiling/interaction.py`, and others) are intentionally
+kept empty.
+
+## Objects
+
+```python
+from zrima.domain import (
+    Dislike, InteractionEvent, Like, Save, Share, Skip, UserProfile, Video, View,
+)
+
+video = Video(
+    id="v1",
+    creator_id="c1",
+    tags={"rust", "programming"},
+    category="tech",
+    views=5000,
+    likes=300,
+    shares=40,
+    duration_secs=600,
+    created_at=1_700_000_000,
+)
+
+user = UserProfile.new("user-1")
+user.interests["rust"] = 0.6
+user.followed_creators.add("c1")
+```
+
+Interactions are frozen dataclasses: `View(watch_duration_secs=...)`, `Like()`,
+`Share()`, `Save()`, `Skip()`, `Dislike()`, all carried in an
+`InteractionEvent(user_id, video_id, interaction, timestamp)`.
+
+## Engine usage
+
+```python
+from zrima.analytics import FeedMetrics
+from zrima.domain import InteractionEvent, Like, View
+from zrima.feed import FeedEngine
+from zrima.indexing import VideoIndex
+from zrima.profiling import ProfileProcessor
+
+index = VideoIndex.build(videos)
+engine = FeedEngine.new()
+
+page = engine.generate(user, videos, index, limit=20, cursor=0, now=now)
+print([video.id for video in page.videos], page.next_cursor)
+
+ranker = engine.ranker
+score = ranker.score(user, videos[0], now)
+ranked = ranker.rank(user, videos, now)
+```
+
+- `VideoIndex.build(videos)` builds `tag_index` and `creator_index` sets.
+- `CandidateRetriever.retrieve(user, videos, video_map, index)` returns the
+  filtered candidate videos.
+- `Ranker(weights=Weights(...)).score / rank` performs scoring or sorting.
+- `FeedOptimizer.diversify(scored, limit)` applies the creator penalty pass.
+- `FeedEngine.generate(...)` chains retrieval, ranking, diversification, and
+  pagination into a `FeedPage(videos, next_cursor)`.
+- `ProfileProcessor.process(user, video, event)` updates interests and
+  watched / liked / skipped sets in place.
+- `FeedMetrics` records interaction counts and computes `click_through_rate()`.
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest core/tests
+```
+
+The suite checks all conformance areas against `models/conformance.json` -
+ranked scores, sort order, optimized order, feed pages, indexing, profile
+updates, and metrics - and validates the exported ONNX graph against the Python
+ranker, including custom weights, empty tags, and negative age.
+
+## Exporting the model
+
+```bash
+.venv/bin/python core/scripts/export_onnx.py
+```
+
+The exporter lives in `core/scripts/export_onnx.py` and builds the ONNX graph
+from the same formula as `zrima.ranking.Ranker.score`.

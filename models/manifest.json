@@ -1,0 +1,94 @@
+{
+  "name": "zrima-scoring",
+  "version": "0.1.0",
+  "format": "onnx",
+  "opset": 17,
+  "file": "zrima-scoring.onnx",
+  "sha256": "f0a39d3dd1b10fdf30388d210dcf8d52fe98739988d4535d16e065d52a4b96e9",
+  "sizeBytes": 4060,
+  "inputs": [
+    {
+      "name": "tag_interest",
+      "dtype": "float32",
+      "shape": [
+        "batch",
+        "max_tags"
+      ]
+    },
+    {
+      "name": "tag_mask",
+      "dtype": "float32",
+      "shape": [
+        "batch",
+        "max_tags"
+      ]
+    },
+    {
+      "name": "views",
+      "dtype": "float32",
+      "shape": [
+        "batch"
+      ]
+    },
+    {
+      "name": "likes",
+      "dtype": "float32",
+      "shape": [
+        "batch"
+      ]
+    },
+    {
+      "name": "shares",
+      "dtype": "float32",
+      "shape": [
+        "batch"
+      ]
+    },
+    {
+      "name": "age_secs",
+      "dtype": "float32",
+      "shape": [
+        "batch"
+      ]
+    },
+    {
+      "name": "relationship",
+      "dtype": "float32",
+      "shape": [
+        "batch"
+      ]
+    },
+    {
+      "name": "weights",
+      "dtype": "float32",
+      "shape": [
+        5
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "score",
+      "dtype": "float32",
+      "shape": [
+        "batch"
+      ]
+    }
+  ],
+  "weightOrder": [
+    "interest",
+    "engagement",
+    "popularity",
+    "freshness",
+    "relationship"
+  ],
+  "defaultWeights": [
+    0.3499999940395355,
+    0.25,
+    0.10000000149011612,
+    0.15000000596046448,
+    0.15000000596046448
+  ],
+  "semantics": "score = (sum(tag_interest * tag_mask) / max(sum(tag_mask), 1)) * w0 + clamp((likes + shares*2)/(views+10), 0, 1) * w1 + clamp(ln(1+views)/20, 0, 1) * w2 + exp(-(clamp(age_secs,0)/3600)/72) * w3 + relationship * w4",
+  "source": "zrima.ranking.Ranker.score (Python reference core, 1:1 port of legacy Rust @88a250c)"
+}

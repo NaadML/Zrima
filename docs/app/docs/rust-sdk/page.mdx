@@ -1,0 +1,116 @@
+# Rust SDK
+
+The `zrima` crate in `sdks/rust` exposes the recommendation engine with the
+original Rust-style module layout. It embeds the ONNX scoring model at compile
+time and executes it through ONNX Runtime via the `ort` crate. Consumers do not
+need Python, a Python environment, or a runtime model path.
+
+## Install
+
+From another crate in this repository, add a path dependency:
+
+```toml
+[dependencies]
+zrima = { path = "../../sdks/rust" }
+```
+
+For use outside the monorepo, point the path or git dependency at the `sdks/rust`
+directory:
+
+```toml
+[dependencies]
+zrima = { git = "https://github.com/Fatuousnerd/Zrima.git", branch = "feat/python-core-onnx-sdks", package = "zrima" }
+```
+
+## Generate a feed
+
+```rust
+use zrima::{
+    domain::{UserProfile, Video},
+    feed::FeedEngine,
+    indexing::VideoIndex,
+};
+
+fn show_feed(user: &UserProfile, videos: &[Video], now: i64) {
+    let index = VideoIndex::build(videos);
+    let engine = FeedEngine::new(); // creates the ONNX Runtime session
+
+    let page = engine.generate(user, videos, &index, 20, 0, now);
+
+    let ids: Vec<&str> = page.videos.iter().map(|v| v.id.as_str()).collect();
+    println!("{ids:?} next={:?}", page.next_cursor);
+}
+```
+
+`FeedEngine::new()` panics if the embedded resource cannot be initialized. Use
+`try_generate` when you want `Result<FeedPage, ZrimaError>`.
+
+## Score and rank directly
+
+```rust
+use zrima::ranking::{Ranker, Weights};
+
+let ranker = Ranker::new();
+let score = ranker.score(&user, &video, now);
+let ranked = ranker.rank(&user, videos.clone(), now);
+
+// Custom scoring weights
+let custom = Ranker::with_weights(Weights {
+    interest: 0.1,
+    engagement: 0.4,
+    popularity: 0.2,
+    freshness: 0.05,
+    relationship: 0.25,
+});
+let custom_score = custom.score(&user, &video, now);
+```
+
+## Custom or external models
+
+The bundled model is compiled into the crate from
+`sdks/rust/models/zrima-scoring.onnx` (path configured relative to the crate
+`Cargo.toml`). You can supply another graph with the same tensor contract:
+
+```rust
+use zrima::{
+    feed::FeedEngine,
+    ranking::{Ranker, Weights},
+};
+
+let ranker = Ranker::from_model_file("models/custom.onnx", Weights::default())?;
+let ranker = Ranker::from_model_bytes(&bytes, Weights::default())?;
+let engine = FeedEngine::from_model_file("models/custom.onnx", Weights::default())?;
+```
+
+Model loading errors return `ZrimaError::ModelLoad` or `ZrimaError::Io`; runtime
+failures return `ZrimaError::Inference`.
+
+## API surface
+
+| Module | Items |
+| --- | --- |
+| `domain` | `Video`, `UserProfile`, `Interaction`, `InteractionEvent`, `VideoId`, `CreatorId`, `UserId` |
+| `indexing` | `VideoIndex::build`, `get_by_tag`, `get_by_creator` |
+| `retrieval` | `CandidateRetriever::retrieve` |
+| `ranking` | `Ranker`, `Weights`, `ScoredVideo` |
+| `optimization` | `FeedOptimizer::diversify` |
+| `feed` | `FeedEngine::generate`, `try_generate`, `FeedPage` |
+| `profiling` | `ProfileProcessor::process` |
+| `analytics` | `FeedMetrics::record`, `click_through_rate` |
+| `error` | `ZrimaError`, `Result` |
+
+`Interaction` variants are `View { watch_duration_secs }`, `Like`, `Share`,
+`Save`, `Skip`, and `Dislike`. `Video.tags` is a `HashSet<String>`,
+`UserProfile.interests` is a `HashMap<String, f32>`, and the watched, liked,
+skipped, and followed fields are `HashSet`s.
+
+## Example and tests
+
+```bash
+cd examples/rust && cargo run
+cd sdks/rust && cargo test
+```
+
+The crate's conformance tests load `models/conformance.json` from the repository
+root and compare scores, ordering, optimization, feed pages, indexing, profile
+processing, metrics, and custom-weight behaviour against the legacy fixture.

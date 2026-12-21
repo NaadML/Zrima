@@ -1,0 +1,108 @@
+# Architecture
+
+Zrima separates the **numeric scoring graph** from the **engine orchestration**
+around it. ONNX handles the arithmetic that maps features to a score; every SDK
+implements the rest natively, matching the Python core exactly.
+
+## The pipeline
+
+`FeedEngine.generate(user, videos, index, limit, cursor, now)` runs the same
+stages in every implementation:
+
+| Stage | Module | What happens |
+| --- | --- | --- |
+| 1. Clone catalog | `feed` | Copy every video into an ID-keyed map (deep clone) |
+| 2. Index | `indexing` | Build tag and creator lookup tables |
+| 3. Retrieve | `retrieval` | Union interest, followed-creator, trending, and recent candidates |
+| 4. Score & rank | `ranking` (+ ONNX) | Score candidates with the ONNX model and sort descending |
+| 5. Diversify | `optimization` | Greedy creator-penalty selection up to `cursor + limit + 20` |
+| 6. Paginate | `feed` | Slice `[cursor, cursor + limit)` and compute `next_cursor` |
+
+## Retrieval rules
+
+`CandidateRetriever.retrieve` builds a candidate set from four sources:
+
+1. Tags the user is interested in with weight **greater than or equal to 0.2**.
+2. Creators the user follows.
+3. The top 50 videos by lifetime `views`.
+4. The top 30 videos by `created_at` descending (newest first).
+
+It then removes videos in the user's `watched_videos` and `skipped_videos`, and
+skips candidate IDs missing from the catalog map.
+
+## Ranking and ONNX
+
+`Ranker.score` computes:
+
+```text
+interest     = mean(user interest for each video tag, missing = 0)
+engagement   = clamp((likes + 2 * shares) / (views + 10), 0, 1)
+popularity   = clamp(ln(1 + views) / 20, 0, 1)
+freshness    = exp(-(max(now - created_at, 0) / 3600) / 72)
+relationship = 1 if creator is followed else 0
+
+score = 0.35 * interest
+      + 0.25 * engagement
+      + 0.10 * popularity
+      + 0.15 * freshness
+      + 0.15 * relationship
+```
+
+The division for interest uses `max(number_of_tags, 1)`, so a video with no
+tags contributes zero interest rather than dividing by zero. `views`, `likes`,
+and `shares` are converted to float32 before the arithmetic; age is clamped at
+zero.
+
+`Ranker.rank` scores a batch in one ONNX Runtime call, zips the outputs back to
+the input order, and sorts descending by score.
+
+## Diversity optimization
+
+`FeedOptimizer.diversify(ranked, limit)` repeatedly picks the remaining video
+with the highest adjusted score:
+
+```text
+adjusted = score - (creator_already_selected_count * 0.15)
+```
+
+It uses a strict `>` comparison, so ties keep the earliest item in the current
+order. Each selection increments that creator's count.
+
+## Pagination
+
+`FeedEngine.generate` diversifies up to `cursor + limit + 20` items, then slices
+from `cursor` for `limit` items. `next_cursor` is `cursor + page_length` when
+that position is still less than the total optimized count, otherwise it is
+`None` in Python and Rust and `null` in TypeScript. Pages are disjoint and
+walk the optimized list until the cursor is exhausted.
+
+## Profile updates and metrics
+
+`ProfileProcessor.process` maps interactions to interest weights, always marks
+the video as watched, and applies `clamp(interest + weight * 0.05, 0, 1)` to
+every tag on the video:
+
+| Interaction | Weight | Side effect |
+| --- | --- | --- |
+| View | 3.0 if completion >= 0.9; 1.5 if >= 0.5; else 0.3 | none |
+| Like | 4.0 | adds video to `liked_videos` |
+| Share | 5.0 | none |
+| Save | 4.0 | none |
+| Skip | -3.0 | adds video to `skipped_videos` |
+| Dislike | -5.0 | none |
+
+For views, completion is `watch_duration_secs / max(duration_secs, 1)`.
+
+`FeedMetrics.record` increments `completed_views` for every View, `likes` for
+Like, and `skips` for Skip. `click_through_rate` is `clicks / impressions`, or
+`0` when there are no impressions. `impressions` and `clicks` are caller-managed
+fields.
+
+## Why ONNX only scores
+
+ONNX models operate on dense numeric tensors. The other stages depend on string
+tags, creator IDs, sets of watched videos, and dynamic greedy loops. Keeping
+those in native SDK code avoids encoding string tables into the graph and keeps
+the model tiny (a few kilobytes), deterministic, and easy to inspect. The
+scoring formula is the part most likely to be tuned, so it is the part compiled
+into the shared artifact.

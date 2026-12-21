@@ -1,0 +1,102 @@
+# Quickstart
+
+There are three runnable surfaces: the Python reference core, the Rust SDK, and
+the TypeScript SDK. The SDKs only need their own toolchain and package manager;
+neither spawns Python.
+
+## Python reference core
+
+The Python core is the reference implementation of the legacy engine and the
+source of the ONNX export. From the repository root:
+
+```bash
+uv venv .venv
+uv pip install --python .venv/bin/python -e "core[dev]"
+
+# Run the conformance and ONNX tests
+.venv/bin/python -m pytest core/tests
+
+# Try the demo
+.venv/bin/python examples/python/demo.py
+```
+
+Expected demo output begins with:
+
+```text
+First page: ['v1', 'v2']
+Next cursor: 2
+Score for v1: 0.380872
+```
+
+## Rust SDK
+
+The Rust crate embeds `models/zrima-scoring.onnx` at compile time and executes it
+through `ort` (ONNX Runtime). Add it as a path dependency in this repository:
+
+```toml
+[dependencies]
+zrima = { path = "../../sdks/rust" }
+```
+
+```rust
+use zrima::{
+    domain::{UserProfile, Video},
+    feed::FeedEngine,
+    indexing::VideoIndex,
+};
+
+let engine = FeedEngine::new();          // loads the embedded ONNX model
+let index = VideoIndex::build(&videos);
+let page = engine.generate(&user, &videos, &index, 20, 0, now);
+
+for video in page.videos {
+    println!("{}", video.id);
+}
+```
+
+Run the example and test suite:
+
+```bash
+cd examples/rust && cargo run
+cd sdks/rust && cargo test
+```
+
+## TypeScript SDK
+
+The `@zrima/sdk` package bundles its ONNX model and depends on
+`onnxruntime-node`. Model loading and inference are asynchronous, so initialize
+a reusable engine once at startup:
+
+```ts
+import { FeedEngine, VideoIndex, UserProfile } from "@zrima/sdk";
+
+const engine = await FeedEngine.create();
+const index = VideoIndex.build(videos);
+
+const user = UserProfile.new("user-1");
+user.interests.set("rust", 0.6);
+
+const page = await engine.generate(user, videos, index, 20, 0, now);
+console.log(page.videos.map((video) => video.id), page.nextCursor);
+```
+
+Run the example and test suite:
+
+```bash
+cd examples/typescript && npm install && npm start
+cd sdks/typescript && npm install && npm test
+```
+
+## Regenerating the model
+
+The checked-in ONNX artifact is generated from the Python ranker definition:
+
+```bash
+.venv/bin/python core/scripts/export_onnx.py
+```
+
+The exporter writes `models/zrima-scoring.onnx` and `models/manifest.json`, then
+syncs the model into both SDK packages and `docs/public/`.
+
+Next: read the [architecture](/docs/architecture) for how the pieces divide
+responsibility.

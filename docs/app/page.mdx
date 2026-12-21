@@ -1,0 +1,58 @@
+# Zrima recommendation engine
+
+**One reference core. One ONNX model. Native Rust and TypeScript SDKs.**
+
+Zrima ports its original Rust recommendation engine to a Python reference core,
+compiles the numeric scoring step into a portable ONNX graph, and consumes that
+model from Rust and TypeScript SDKs with **no Python runtime dependency**.
+
+> **Faithful port first.** The Python core reproduces the legacy Rust engine 1:1:
+> same modules, same constants, same quirks. Nothing was improved, added, or
+> removed while porting. Improvements come later, on top of a verified baseline.
+
+## The flow
+
+```text
+Python reference core  ──export──▶  models/zrima-scoring.onnx
+                                            │
+                     ┌──────────────────────┴──────────────────────┐
+                     ▼                                             ▼
+          sdks/rust (embeds ONNX)                    sdks/typescript (bundles ONNX)
+          ONNX Runtime via ort                        ONNX Runtime via onnxruntime-node
+```
+
+Applications install an SDK, load the model once, and run feed generation
+directly in-process. The SDKs expose the full engine - indexing, retrieval,
+ranking, diversity, pagination, profile updates, and metrics - while hiding
+tensor shaping and model wiring.
+
+## What lives where
+
+| Path | Responsibility |
+| --- | --- |
+| `core/zrima/` | Python reference core, a 1:1 port of the legacy Rust engine |
+| `core/scripts/export_onnx.py` | Compiles `Ranker.score` into an ONNX graph |
+| `models/zrima-scoring.onnx` | Shared float32 scoring model |
+| `models/manifest.json` | Model inputs, outputs, weight order, SHA-256 |
+| `models/conformance.json` | Legacy engine fixture used by every implementation |
+| `sdks/rust/` | Rust SDK crate `zrima` with embedded ONNX model |
+| `sdks/typescript/` | TypeScript package `@zrima/sdk` with bundled ONNX model |
+| `examples/` | Runnable Python, Rust, and TypeScript demos |
+| `docs/` | This Next.js + MDX documentation site |
+
+## What ONNX does, and what the SDKs do
+
+ONNX executes the numeric scoring function `Ranker.score`: mean tag interest,
+clamped engagement, log popularity, exponential freshness, relationship bonus,
+and the weighted sum. String lookups, graph traversals, greedy diversity, and
+pagination are implemented natively in each SDK and match the Python core.
+
+## Start here
+
+- Read the [Quickstart](/docs/quickstart) to run Python, Rust, or TypeScript.
+- Understand the [architecture](/docs/architecture) and the
+  [ONNX model contract](/docs/onnx-model).
+- Explore the [Python core](/docs/python-core), [Rust SDK](/docs/rust-sdk), and
+  [TypeScript SDK](/docs/typescript-sdk).
+- See how every implementation is checked against the
+  [legacy conformance fixture](/docs/conformance).
