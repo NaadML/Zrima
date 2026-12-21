@@ -14,19 +14,22 @@ pub struct FeedPage {
     pub next_cursor: Option<usize>,
 }
 
+#[derive(Clone)]
 pub struct FeedEngine {
     ranker: Ranker,
 }
 
 impl FeedEngine {
     /// Creates an engine backed by the bundled ONNX model with default weights.
+    /// The embedded model's ONNX session is shared process-wide.
     pub fn new() -> Self {
         Self {
             ranker: Ranker::new(),
         }
     }
 
-    /// Creates an engine backed by the bundled ONNX model with custom weights.
+    /// Creates an engine backed by the bundled ONNX model with custom weights
+    /// without rebuilding the shared ONNX session.
     pub fn with_weights(weights: Weights) -> Self {
         Self {
             ranker: Ranker::with_weights(weights),

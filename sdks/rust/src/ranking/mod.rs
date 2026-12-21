@@ -1,4 +1,4 @@
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use ort::{
     environment::Environment,
@@ -44,17 +44,61 @@ const EMBEDDED_MODEL: &[u8] =
     include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/models/zrima-scoring.onnx"));
 
 fn environment() -> Result<&'static Environment, ZrimaError> {
-    static ENV: OnceLock<Environment> = OnceLock::new();
+    static ENV: OnceLock<Result<Environment, String>> = OnceLock::new();
 
-    if let Some(env) = ENV.get() {
-        return Ok(env);
+    match ENV.get_or_init(|| build_environment().map_err(|error| error.to_string())) {
+        Ok(env) => Ok(env),
+        Err(message) => Err(ZrimaError::ModelLoad(message.clone())),
+    }
+}
+
+/// On musl targets there are no glibc prebuilt binaries for `ort`'s download
+/// feature, so the `ort` dependency is built with `load-dynamic` and attaches
+/// to the system ONNX Runtime (for example Alpine's `onnxruntime` package).
+#[cfg(all(target_os = "linux", target_env = "musl"))]
+fn build_environment() -> Result<Environment, String> {
+    let explicit = std::env::var("ZRIMA_ORT_DYLIB")
+        .ok()
+        .filter(|value| !value.is_empty())
+        .or_else(|| {
+            std::env::var("ORT_DYLIB_PATH")
+                .ok()
+                .filter(|value| !value.is_empty())
+        });
+    let candidates: Vec<String> = match explicit {
+        Some(path) => vec![path],
+        None => vec![
+            "libonnxruntime.so".to_owned(),
+            "libonnxruntime.so.1".to_owned(),
+        ],
+    };
+
+    let mut errors = Vec::new();
+    for candidate in candidates {
+        match ort::init_from(&candidate) {
+            Ok(builder) => {
+                return builder.with_telemetry(false).build().map_err(|error| {
+                    format!(
+                        "loaded ONNX Runtime from `{candidate}`, but environment creation failed: {error}"
+                    )
+                });
+            }
+            Err(error) => errors.push(format!("{candidate}: {error}")),
+        }
     }
 
-    let built = ort::init()
-        .build()
-        .map_err(|error| ZrimaError::ModelLoad(error.to_string()))?;
+    Err(format!(
+        "could not load the ONNX Runtime dynamic library on musl; install Alpine's `onnxruntime` package or set ZRIMA_ORT_DYLIB / ORT_DYLIB_PATH ({})",
+        errors.join("; ")
+    ))
+}
 
-    Ok(ENV.get_or_init(|| built))
+#[cfg(not(all(target_os = "linux", target_env = "musl")))]
+fn build_environment() -> Result<Environment, String> {
+    ort::init()
+        .with_telemetry(false)
+        .build()
+        .map_err(|error| error.to_string())
 }
 
 fn build_session(model_bytes: &[u8]) -> Result<Session, ZrimaError> {
@@ -69,31 +113,53 @@ fn build_session(model_bytes: &[u8]) -> Result<Session, ZrimaError> {
         .map_err(|error| ZrimaError::ModelLoad(error.to_string()))
 }
 
+fn embedded_session() -> Result<Arc<Mutex<Session>>, ZrimaError> {
+    static SESSION: OnceLock<Result<Arc<Mutex<Session>>, ZrimaError>> = OnceLock::new();
+
+    SESSION
+        .get_or_init(|| {
+            build_session(EMBEDDED_MODEL)
+                .map(|session| Arc::new(Mutex::new(session)))
+        })
+        .clone()
+}
+
 /// Scores candidate videos with the embedded ONNX model.
 ///
-/// `new()` and `with_weights()` load the bundled model and panic only if the
-/// embedded artifact cannot be loaded (validated in tests). Use
-/// `from_model_bytes` to load a custom model and surface errors normally.
+/// `new()` and `with_weights()` share a single process-wide ONNX Runtime
+/// session for the embedded model; custom weights are passed to the graph as an
+/// input tensor, so creating a ranker with different weights does not reload
+/// the session. Use `from_model_bytes` / `from_model_file` to create a separate
+/// session for a custom model.
+///
+/// The infallible constructors panic only if the embedded artifact or runtime
+/// cannot be loaded (validated in tests). Use the `try_*` constructors and
+/// methods for explicit error handling.
+#[derive(Clone)]
 pub struct Ranker {
     pub weights: Weights,
-    session: Mutex<Session>,
+    session: Arc<Mutex<Session>>,
 }
 
 impl Ranker {
     pub fn new() -> Self {
-        Self::try_new().expect("zrima: failed to load embedded ONNX model")
+        Self::try_new()
+            .unwrap_or_else(|error| panic!("zrima: failed to load embedded ONNX model: {error}"))
     }
 
     pub fn with_weights(weights: Weights) -> Self {
-        Self::try_with_weights(weights).expect("zrima: failed to load embedded ONNX model")
+        Self::try_with_weights(weights)
+            .unwrap_or_else(|error| panic!("zrima: failed to load embedded ONNX model: {error}"))
     }
 
     pub fn try_new() -> Result<Self, ZrimaError> {
-        Self::from_model_bytes(EMBEDDED_MODEL, Weights::default())
+        Self::try_with_weights(Weights::default())
     }
 
     pub fn try_with_weights(weights: Weights) -> Result<Self, ZrimaError> {
-        Self::from_model_bytes(EMBEDDED_MODEL, weights)
+        let session = embedded_session()?;
+
+        Ok(Self { weights, session })
     }
 
     pub fn from_model_bytes(model_bytes: &[u8], weights: Weights) -> Result<Self, ZrimaError> {
@@ -101,7 +167,7 @@ impl Ranker {
 
         Ok(Self {
             weights,
-            session: Mutex::new(session),
+            session: Arc::new(Mutex::new(session)),
         })
     }
 
@@ -248,5 +314,37 @@ impl Ranker {
 impl Default for Ranker {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn embedded_rankers_share_one_session() {
+        let default_ranker = Ranker::new();
+        let weighted_ranker = Ranker::with_weights(Weights {
+            interest: 0.5,
+            ..Weights::default()
+        });
+        let cloned_ranker = default_ranker.clone();
+
+        assert!(Arc::ptr_eq(
+            &default_ranker.session,
+            &weighted_ranker.session
+        ));
+        assert!(Arc::ptr_eq(
+            &default_ranker.session,
+            &cloned_ranker.session
+        ));
+    }
+
+    #[test]
+    fn custom_model_bytes_use_a_separate_session() {
+        let embedded = Ranker::new();
+        let custom = Ranker::from_model_bytes(EMBEDDED_MODEL, Weights::default()).unwrap();
+
+        assert!(!Arc::ptr_eq(&embedded.session, &custom.session));
     }
 }

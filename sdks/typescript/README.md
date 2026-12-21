@@ -42,6 +42,11 @@ Use `Ranker.create({ weights, modelPath })` for direct scoring:
 `ranker.score(user, video, now)`, `ranker.scoreBatch(...)`, and
 `ranker.rank(user, videos, now)`.
 
+ONNX Runtime sessions are cached by resolved model path. Creating another
+`Ranker` with different weights, calling `FeedEngine.create()`, or using
+`generateFeed` for the same model reuses the existing session; `createFromBytes`
+creates a separate session for the supplied bytes.
+
 The bundled model is resolved relative to the package. Pass `modelPath`, set
 `ZRIMA_MODEL_PATH`, or use `Ranker.createFromBytes` to load a different graph.
 Failures throw `ZrimaError` with codes such as `MODEL_LOAD` or `INFERENCE`.

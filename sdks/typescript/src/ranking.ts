@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { InferenceSession, Tensor } from "onnxruntime-node";
 
@@ -65,6 +66,36 @@ export function defaultModelPath(): string {
   return bundled;
 }
 
+const sessions = new Map<string, Promise<InferenceSession>>();
+
+async function loadSession(modelPath: string): Promise<InferenceSession> {
+  const resolvedPath = resolve(modelPath);
+  const existing = sessions.get(resolvedPath);
+  if (existing) {
+    return existing;
+  }
+
+  let pending: Promise<InferenceSession>;
+  try {
+    pending = InferenceSession.create(resolvedPath, {
+      executionProviders: ["cpu"],
+    });
+  } catch (cause) {
+    throw new ZrimaError("MODEL_LOAD", `failed to load ONNX model at ${modelPath}`, {
+      cause,
+    });
+  }
+
+  const cached = pending.catch((cause) => {
+    sessions.delete(resolvedPath);
+    throw new ZrimaError("MODEL_LOAD", `failed to load ONNX model at ${modelPath}`, {
+      cause,
+    });
+  });
+  sessions.set(resolvedPath, cached);
+  return cached;
+}
+
 function resolveWeights(partial?: Partial<Weights>): Weights {
   return {
     interest: partial?.interest ?? DEFAULT_WEIGHTS.interest,
@@ -78,8 +109,9 @@ function resolveWeights(partial?: Partial<Weights>): Weights {
 /**
  * Scores candidate videos with the ONNX model.
  *
- * `Ranker.create()` loads the bundled model once; reuse the instance for many
- * requests. Inference runs directly through ONNX Runtime with no Python.
+ * `Ranker.create()` resolves the model path and reuses a cached ONNX Runtime
+ * session for that path; custom weights are passed as tensor input and do not
+ * rebuild the session. Reuse the ranker or engine instance for many requests.
  */
 export class Ranker {
   readonly weights: Weights;
@@ -95,17 +127,7 @@ export class Ranker {
   static async create(options: RankerOptions = {}): Promise<Ranker> {
     const modelPath = options.modelPath ?? defaultModelPath();
     const weights = resolveWeights(options.weights);
-
-    let session: InferenceSession;
-    try {
-      session = await InferenceSession.create(modelPath, {
-        executionProviders: ["cpu"],
-      });
-    } catch (cause) {
-      throw new ZrimaError("MODEL_LOAD", `failed to load ONNX model at ${modelPath}`, {
-        cause,
-      });
-    }
+    const session = await loadSession(modelPath);
 
     return new Ranker(session, weights, modelPath);
   }

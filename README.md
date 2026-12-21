@@ -26,6 +26,7 @@ Python core.
 
 | Path | Purpose |
 | --- | --- |
+| `Cargo.toml` | Cargo workspace containing `sdks/rust` and `examples/rust` |
 | `models/` | Compiled ONNX scoring model, manifest, and legacy conformance fixture |
 | `core/` | Python reference core and ONNX exporter |
 | `sdks/rust/` | Rust SDK crate (`zrima`) with embedded ONNX model |
@@ -46,6 +47,24 @@ uv pip install --python .venv/bin/python -e "core[dev]"
 
 ### Rust SDK
 
+The Rust crate lives in `sdks/rust` (`zrima`), not at the repository root. The
+root is a Cargo workspace so `cargo` commands and git dependencies can resolve
+the `zrima` member. From a crate inside this repository, such as
+`examples/rust`, add:
+
+```toml
+[dependencies]
+zrima = { path = "../../sdks/rust" }
+```
+
+From a crate outside the repository, point `path` at your checkout's `sdks/rust`
+directory, or use the root workspace through git:
+
+```toml
+[dependencies]
+zrima = { git = "https://github.com/Fatuousnerd/Zrima.git", branch = "feat/python-core-onnx-sdks", package = "zrima" }
+```
+
 ```rust
 use zrima::{
     domain::UserProfile,
@@ -53,7 +72,7 @@ use zrima::{
     indexing::VideoIndex,
 };
 
-let engine = FeedEngine::new();
+let engine = FeedEngine::new(); // shares the process-wide ONNX Runtime session
 let index = VideoIndex::build(&videos);
 let page = engine.generate(&user, &videos, &index, 20, 0, now);
 ```
@@ -65,8 +84,15 @@ cd sdks/rust && cargo test
 
 The SDK embeds `sdks/rust/models/zrima-scoring.onnx` at compile time and executes
 it through ONNX Runtime (`ort`). No Python process or interpreter is involved.
-Custom models can be loaded with `Ranker::from_model_file` or
-`Ranker::from_model_bytes`.
+The embedded model's ONNX session is created once per process and shared by
+`Ranker` and `FeedEngine`; custom weights are a model input, so they do not
+rebuild the session. Custom models can be loaded with `Ranker::from_model_file`
+or `Ranker::from_model_bytes` (each opens its own session).
+
+On Linux musl targets (for example Alpine), the crate builds `ort` with dynamic
+loading and attaches to the system ONNX Runtime (`apk add onnxruntime`, version
+1.30+). See `sdks/rust/README.md` for installation and runtime library lookup
+details.
 
 ### TypeScript SDK
 

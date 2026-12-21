@@ -18,7 +18,7 @@ export class FeedEngine {
     this.ranker = ranker;
   }
 
-  /** Loads the bundled ONNX model and creates a reusable feed engine. */
+  /** Creates a reusable feed engine backed by a cached per-model session. */
   static async create(options: FeedEngineOptions = {}): Promise<FeedEngine> {
     const ranker = await Ranker.create(options);
     return new FeedEngine(ranker);
@@ -67,8 +67,9 @@ export interface GenerateFeedInput {
 }
 
 /**
- * Convenience one-shot helper for tools, scripts, and agents. Reuse
- * `FeedEngine.create()` for repeated requests.
+ * Convenience one-shot helper for tools, scripts, and agents. It reuses the
+ * cached ONNX Runtime session for the resolved model path; still prefer a
+ * long-lived `FeedEngine.create()` to also reuse the compiled index and ranker.
  */
 export async function generateFeed(
   input: GenerateFeedInput & FeedEngineOptions,

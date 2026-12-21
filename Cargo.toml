@@ -1,0 +1,3 @@
+[workspace]
+members = ["sdks/rust", "examples/rust"]
+resolver = "3"

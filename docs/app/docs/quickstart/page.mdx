@@ -30,12 +30,24 @@ Score for v1: 0.380872
 
 ## Rust SDK
 
-The Rust crate embeds `models/zrima-scoring.onnx` at compile time and executes it
-through `ort` (ONNX Runtime). Add it as a path dependency in this repository:
+The Rust crate lives in `sdks/rust`, not at the repository root. The root is a
+Cargo workspace that includes it. The crate embeds `models/zrima-scoring.onnx` at
+compile time and executes it through `ort` (ONNX Runtime). From a crate inside
+this repository, such as `examples/rust`, add:
 
 ```toml
 [dependencies]
 zrima = { path = "../../sdks/rust" }
+```
+
+From an application outside the repository, point `path` at the `sdks/rust`
+directory of your checkout, or use the workspace through git:
+
+```toml
+[dependencies]
+zrima = { path = "/path/to/Zrima/sdks/rust" }
+# or:
+# zrima = { git = "https://github.com/Fatuousnerd/Zrima.git", branch = "feat/python-core-onnx-sdks", package = "zrima" }
 ```
 
 ```rust
@@ -45,7 +57,7 @@ use zrima::{
     indexing::VideoIndex,
 };
 
-let engine = FeedEngine::new();          // loads the embedded ONNX model
+let engine = FeedEngine::new();          // shares the process-wide ONNX session
 let index = VideoIndex::build(&videos);
 let page = engine.generate(&user, &videos, &index, 20, 0, now);
 
@@ -53,6 +65,12 @@ for video in page.videos {
     println!("{}", video.id);
 }
 ```
+
+The embedded model's ONNX Runtime session is created once per process and shared
+by `Ranker` and `FeedEngine`, so constructing engines or changing custom weights
+does not reload the model. On Alpine Linux / musl targets the crate dynamically
+loads the system ONNX Runtime (`apk add onnxruntime`); see the
+[Rust SDK details](/docs/rust-sdk) for installation and runtime library lookup.
 
 Run the example and test suite:
 

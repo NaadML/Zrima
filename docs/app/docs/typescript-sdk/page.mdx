@@ -34,7 +34,7 @@ import {
   type Video,
 } from "@zrima/sdk";
 
-const engine = await FeedEngine.create(); // loads the bundled ONNX model once
+const engine = await FeedEngine.create(); // reuses the cached ONNX session
 
 const index = VideoIndex.build(videos);
 
@@ -52,7 +52,9 @@ console.log(page.videos.map((v) => v.id), page.nextCursor);
 ## One-shot helper
 
 For scripts and tools that just need one page, use `generateFeed`. It builds the
-index and engine for you (reuse `FeedEngine.create()` in hot paths):
+index and engine for you and reuses the cached ONNX Runtime session for the
+model path (reuse `FeedEngine.create()` in hot paths to also reuse the ranker
+and prebuilt index):
 
 ```ts
 import { generateFeed } from "@zrima/sdk";
@@ -93,6 +95,12 @@ const scores = await ranker.scoreBatch(user, videos, now);
 All inference methods are asynchronous because ONNX Runtime executes asynchronously.
 `DEFAULT_WEIGHTS` has `interest: 0.35`, `engagement: 0.25`, `popularity: 0.1`,
 `freshness: 0.15`, `relationship: 0.15`.
+
+Sessions are cached per resolved model path. Creating another `Ranker` with
+different weights, calling `FeedEngine.create()`, or using `generateFeed` for
+the same model reuses the existing ONNX Runtime session instead of loading the
+model again. `Ranker.createFromBytes` creates a separate session for the
+supplied bytes.
 
 ## Model resolution and errors
 

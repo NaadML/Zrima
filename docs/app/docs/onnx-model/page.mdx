@@ -76,15 +76,22 @@ input; custom weights are passed to the graph at inference time through the
 ## Runtime loading
 
 - **Rust SDK:** the model bytes are embedded at compile time with
-  `include_bytes!` into the `zrima` crate. `Ranker::new()` builds an ONNX Runtime
-  session from those bytes once; custom models can be loaded with
-  `Ranker::from_model_file` or `Ranker::from_model_bytes`. Execution uses `ort`
-  with CPU execution and no Python dependency.
+  `include_bytes!` into the `zrima` crate. `Ranker::new()` lazily builds one
+  process-wide ONNX Runtime session from those bytes and shares it across all
+  `Ranker::new()`, `Ranker::with_weights()`, `FeedEngine::new()`, and
+  `FeedEngine::with_weights()` calls; custom weights are passed as an input
+  tensor, so they do not rebuild the session. Custom models can be loaded with
+  `Ranker::from_model_file` or `Ranker::from_model_bytes`, which create their own
+  session. On Linux musl targets the crate uses `ort`'s dynamic loader to attach
+  to the system ONNX Runtime (1.30+), with `ZRIMA_ORT_DYLIB` /
+  `ORT_DYLIB_PATH` overrides.
 - **TypeScript SDK:** the package ships `models/zrima-scoring.onnx`.
-  `Ranker.create()` resolves it relative to the installed package and opens an
-  `onnxruntime-node` inference session; no Python dependency. Override with
-  `modelPath`, raw bytes via `Ranker.createFromBytes`, or the
-  `ZRIMA_MODEL_PATH` environment variable.
+  `Ranker.create()` resolves it relative to the installed package and reuses a
+  cached `onnxruntime-node` inference session for that resolved model path;
+  custom weights do not create a new session, and `generateFeed` benefits from
+  the same cache. No Python dependency. Override the path with `modelPath`, the
+  `ZRIMA_MODEL_PATH` environment variable, or supply raw bytes via
+  `Ranker.createFromBytes` (which gets its own session).
 
 ## Error behaviour
 

@@ -270,3 +270,22 @@ test("one-shot generateFeed helper works", async () => {
   );
   assert.equal(page.nextCursor, fixture.baseFeeds[0].nextCursor);
 });
+
+test("rankers and one-shot helpers reuse cached ONNX sessions per model path", async () => {
+  const defaultRanker = await Ranker.create();
+  const weightedRanker = await Ranker.create({
+    weights: { interest: 0.5 },
+  });
+  const engine = await FeedEngine.create();
+  const page = await generateFeed({
+    user: baseUser,
+    videos: baseVideos,
+    limit: 3,
+    cursor: 0,
+    now: fixture.now,
+  });
+
+  assert.equal(defaultRanker.session, weightedRanker.session);
+  assert.equal(defaultRanker.session, engine.ranker.session);
+  assert.equal(page.videos.length, 3);
+});

@@ -403,3 +403,33 @@ fn custom_model_loading_and_weights() {
     let invalid = Ranker::from_model_bytes(b"not an onnx model", Weights::default());
     assert!(matches!(invalid, Err(ZrimaError::ModelLoad(_))));
 }
+
+#[test]
+fn shared_session_supports_concurrent_rankers_and_engines() {
+    let fixture = fixture();
+    let user = user_from_json(&fixture.users[0]);
+    let videos: Vec<Video> = fixture.base_videos.iter().map(video_from_json).collect();
+    let expected = Ranker::new().score(&user, &videos[0], fixture.now);
+
+    let handles: Vec<_> = (0..4)
+        .map(|_| {
+            let user = user.clone();
+            let video = videos[0].clone();
+            let now = fixture.now;
+            std::thread::spawn(move || {
+                let ranker = Ranker::new();
+                ranker.score(&user, &video, now)
+            })
+        })
+        .collect();
+
+    for handle in handles {
+        let score = handle.join().expect("worker thread panicked");
+        assert!((score - expected).abs() < 1e-6);
+    }
+
+    let engine = FeedEngine::new().clone();
+    let index = VideoIndex::build(&videos);
+    let page = engine.generate(&user, &videos, &index, 3, 0, fixture.now);
+    assert_eq!(page.videos.len(), 3);
+}

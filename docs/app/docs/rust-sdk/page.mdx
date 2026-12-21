@@ -7,15 +7,26 @@ need Python, a Python environment, or a runtime model path.
 
 ## Install
 
-From another crate in this repository, add a path dependency:
+The crate lives in `sdks/rust` (`zrima`), not at the repository root. The
+repository root is a Cargo workspace that includes the crate and the example.
+Add it as a path dependency from another crate in this repository, such as
+`examples/rust`:
 
 ```toml
 [dependencies]
 zrima = { path = "../../sdks/rust" }
 ```
 
-For use outside the monorepo, point the path or git dependency at the `sdks/rust`
-directory:
+From a crate outside the monorepo, point `path` at the `sdks/rust` directory of
+your checkout:
+
+```toml
+[dependencies]
+zrima = { path = "/path/to/Zrima/sdks/rust" }
+```
+
+Alternatively, use the repository-root workspace through git (this requires the
+root `Cargo.toml` workspace to resolve the `zrima` member):
 
 ```toml
 [dependencies]
@@ -33,7 +44,7 @@ use zrima::{
 
 fn show_feed(user: &UserProfile, videos: &[Video], now: i64) {
     let index = VideoIndex::build(videos);
-    let engine = FeedEngine::new(); // creates the ONNX Runtime session
+    let engine = FeedEngine::new(); // shares the process-wide ONNX Runtime session
 
     let page = engine.generate(user, videos, &index, 20, 0, now);
 
@@ -42,8 +53,21 @@ fn show_feed(user: &UserProfile, videos: &[Video], now: i64) {
 }
 ```
 
-`FeedEngine::new()` panics if the embedded resource cannot be initialized. Use
-`try_generate` when you want `Result<FeedPage, ZrimaError>`.
+`FeedEngine::new()` panics if the embedded resource or runtime cannot be
+initialized. Use `try_generate` when you want `Result<FeedPage, ZrimaError>`.
+
+## Reusing the ONNX Runtime session
+
+The embedded model is loaded lazily once per process. `Ranker::new()`,
+`Ranker::with_weights()`, `FeedEngine::new()`, and `FeedEngine::with_weights()`
+share that single ONNX Runtime session. Custom weights are passed as the
+`weights` input tensor, so they do not rebuild a session or copy the model.
+
+`Ranker` and `FeedEngine` implement `Clone`. Constructing them per request is
+cheap after the first call, and reusing one instance per process additionally
+avoids repeated engine-level work. Only the custom-model constructors
+(`Ranker::from_model_file`, `Ranker::from_model_bytes`, and the matching
+`FeedEngine` methods) create a separate session for a different graph.
 
 ## Score and rank directly
 
@@ -84,6 +108,34 @@ let engine = FeedEngine::from_model_file("models/custom.onnx", Weights::default(
 
 Model loading errors return `ZrimaError::ModelLoad` or `ZrimaError::Io`; runtime
 failures return `ZrimaError::Inference`.
+
+## Alpine and musl
+
+`ort`'s downloadable prebuilt binaries are glibc-only. On Linux musl targets
+(`x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`, as used by Alpine
+Linux), the crate's target-specific dependency enables `ort`'s `load-dynamic`
+feature instead of downloading/linking a glibc binary. The library is resolved
+at runtime, so it works with musl's loader and Alpine packages:
+
+```bash
+apk add onnxruntime
+rustup target add x86_64-unknown-linux-musl
+cargo build --target x86_64-unknown-linux-musl
+```
+
+This requires ONNX Runtime 1.30 or newer (`ort` is built against API version
+30). The runtime library lookup tries, in order:
+
+1. `ZRIMA_ORT_DYLIB` — explicit path to the shared library
+2. `ORT_DYLIB_PATH` — standard `ort` environment override
+3. `libonnxruntime.so`
+4. `libonnxruntime.so.1` (provided by Alpine's `onnxruntime` package)
+
+If no library is found or the version is too old, the fallible constructors and
+methods return `ZrimaError::ModelLoad`. If your Alpine release ships an older
+`onnxruntime`, install or build a 1.30+ `libonnxruntime.so` and point
+`ZRIMA_ORT_DYLIB` or `ORT_DYLIB_PATH` at it. On glibc Linux, macOS, and Windows
+the crate keeps using `ort`'s bundled prebuilt ONNX Runtime.
 
 ## API surface
 

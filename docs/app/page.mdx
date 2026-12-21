@@ -21,10 +21,10 @@ Python reference core  ──export──▶  models/zrima-scoring.onnx
           ONNX Runtime via ort                        ONNX Runtime via onnxruntime-node
 ```
 
-Applications install an SDK, load the model once, and run feed generation
-directly in-process. The SDKs expose the full engine - indexing, retrieval,
-ranking, diversity, pagination, profile updates, and metrics - while hiding
-tensor shaping and model wiring.
+Applications install an SDK, reuse a process-wide (or cached) ONNX Runtime
+session, and run feed generation directly in-process. The SDKs expose the full
+engine - indexing, retrieval, ranking, diversity, pagination, profile updates,
+and metrics - while hiding tensor shaping and model wiring.
 
 ## What lives where
 
