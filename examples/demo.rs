@@ -46,5 +46,5 @@ fn main() {
         println!("Recommended: {}", video.id);
     }
 
-    println!("Next cursor: {:?}",feed.next_cursor);
+    println!("Next cursor: {:?}", feed.next_cursor);
 }
