@@ -13,13 +13,13 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 set dotenv-load := false
 
-python := env_var_or_default("PYTHON", ".venv/bin/python")
-uv := env_var_or_default("UV", "uv")
-bun := env_var_or_default("BUN", "bun")
-cargo := env_var_or_default("CARGO", "cargo")
-wrangler := env_var_or_default("WRANGLER", "wrangler")
-docs_project := env_var_or_default("CLOUDFLARE_PAGES_PROJECT", "zrima")
-docs_branch := env_var_or_default("CLOUDFLARE_PAGES_BRANCH", "main")
+python := env("PYTHON", ".venv/bin/python")
+uv := env("UV", "uv")
+bun := env("BUN", "bun")
+cargo := env("CARGO", "cargo")
+wrangler := env("WRANGLER", "wrangler")
+docs_project := env("CLOUDFLARE_PAGES_PROJECT", "zrima")
+docs_branch := env("CLOUDFLARE_PAGES_BRANCH", "main")
 
 default:
     @{{ just_executable() }} --list
