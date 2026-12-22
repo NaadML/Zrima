@@ -1,8 +1,19 @@
 # Quickstart
 
 There are three runnable surfaces: the Python reference core, the Rust SDK, and
-the TypeScript SDK. The SDKs only need their own toolchain and package manager;
-neither spawns Python.
+the TypeScript SDK. The SDKs only need their own toolchain - Cargo for Rust and
+Bun for TypeScript - and neither spawns Python.
+
+The root `justfile` wraps setup, builds, tests, demos, packaging, and deployment.
+Recipe names follow `action-target`: single-word targets use one dash
+(`build-onnx`), while multi-word targets use `--` (`test--rust-sdk`). Bootstrap
+everything and run the full verification suite from the repository root:
+
+```bash
+just install-all
+just verify-all
+just --list
+```
 
 ## Python reference core
 
@@ -19,6 +30,8 @@ uv pip install --python .venv/bin/python -e "core[dev]"
 # Try the demo
 .venv/bin/python examples/python/demo.py
 ```
+
+Or with just: `just install-python`, `just test-python`, and `just run-python`.
 
 Expected demo output begins with:
 
@@ -79,11 +92,13 @@ cd examples/rust && cargo run
 cd sdks/rust && cargo test
 ```
 
+Or from the repository root: `just run-rust` and `just test--rust-sdk`.
+
 ## TypeScript SDK
 
 The `@zrima/sdk` package bundles its ONNX model and depends on
-`onnxruntime-node`. Model loading and inference are asynchronous, so initialize
-a reusable engine once at startup:
+`onnxruntime-node`, running under Bun 1.1 or newer. Model loading and inference
+are asynchronous, so initialize a reusable engine once at startup:
 
 ```ts
 import { FeedEngine, VideoIndex, UserProfile } from "@zrima/sdk";
@@ -101,15 +116,21 @@ console.log(page.videos.map((video) => video.id), page.nextCursor);
 Run the example and test suite:
 
 ```bash
-cd examples/typescript && npm install && npm start
-cd sdks/typescript && npm install && npm test
+bun install
+bun run --cwd sdks/typescript build
+bun run --cwd examples/typescript start
+bun run --cwd sdks/typescript test
 ```
+
+Or with just: `just run-typescript` and `just test--typescript-sdk`.
 
 ## Regenerating the model
 
 The checked-in ONNX artifact is generated from the Python ranker definition:
 
 ```bash
+just build-onnx
+# or:
 .venv/bin/python core/scripts/export_onnx.py
 ```
 

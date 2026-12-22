@@ -1,6 +1,4 @@
-import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { InferenceSession, Tensor } from "onnxruntime-node";
 
 import type { UserProfile, Video } from "./domain.js";
@@ -46,20 +44,20 @@ const INPUT_NAMES = [
 
 /** Resolves the bundled ONNX model path, or `ZRIMA_MODEL_PATH` when set. */
 export function defaultModelPath(): string {
-  const fromEnv = process.env.ZRIMA_MODEL_PATH;
+  const fromEnv = Bun.env.ZRIMA_MODEL_PATH;
   if (fromEnv) {
     return fromEnv;
   }
 
-  const bundled = fileURLToPath(new URL("../models/zrima-scoring.onnx", import.meta.url));
-  if (existsSync(bundled)) {
+  const bundled = Bun.fileURLToPath(new URL("../models/zrima-scoring.onnx", import.meta.url));
+  if (Bun.file(bundled).size > 0) {
     return bundled;
   }
 
-  const monorepoFallback = fileURLToPath(
+  const monorepoFallback = Bun.fileURLToPath(
     new URL("../../../models/zrima-scoring.onnx", import.meta.url),
   );
-  if (existsSync(monorepoFallback)) {
+  if (Bun.file(monorepoFallback).size > 0) {
     return monorepoFallback;
   }
 
@@ -140,7 +138,7 @@ export class Ranker {
     let session: InferenceSession;
 
     try {
-      session = await InferenceSession.create(Buffer.from(modelBytes), {
+      session = await InferenceSession.create(modelBytes, {
         executionProviders: ["cpu"],
       });
     } catch (cause) {

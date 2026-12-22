@@ -58,9 +58,9 @@ the input order, and sorts descending by score.
 
 Inference sessions are kept alive and reused rather than rebuilt per request:
 the Rust SDK shares one process-wide session for its embedded model across all
-`Ranker` and `FeedEngine` instances, and the TypeScript SDK caches sessions by
-resolved model path. Custom weights are an input tensor to the graph, so
-changing weights never requires rebuilding a session.
+`Ranker` and `FeedEngine` instances, and the TypeScript SDK running on Bun
+caches sessions by resolved model path. Custom weights are an input tensor to
+the graph, so changing weights never requires rebuilding a session.
 
 ## Diversity optimization
 

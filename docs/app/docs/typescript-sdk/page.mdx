@@ -1,9 +1,9 @@
 # TypeScript SDK
 
 `@zrima/sdk` in `sdks/typescript` is a native TypeScript implementation of the
-engine. It bundles the ONNX scoring model and calls it through `onnxruntime-node`,
-so applications only need Node.js 18 or newer. No Python runtime or Python
-package is required.
+engine. It runs on Bun 1.1 or newer, bundles the ONNX scoring model, and calls
+it through `onnxruntime-node`. Applications need only Bun; no Python runtime or
+Python package is required.
 
 ## Install
 
@@ -18,11 +18,23 @@ Within this monorepo, reference the SDK package directly:
 ```
 
 ```bash
-npm install
+bun install
 ```
 
-The package ships compiled ESM JavaScript and type declarations in `dist/` plus
+The repository root is a Bun workspace covering the SDK, example, and docs, so
+one `bun install` from the root installs every workspace package. The SDK ships
+compiled ESM JavaScript and type declarations in `dist/` plus
 `models/zrima-scoring.onnx`. Runtime dependency: `onnxruntime-node`.
+
+## Build and type-check
+
+```bash
+just build--typescript-sdk
+just check--typescript-sdk
+```
+
+Direct Bun equivalents from the root are `bun run --cwd sdks/typescript build`
+and `bun run --cwd sdks/typescript typecheck` (which runs `bun check`).
 
 ## Generate a feed
 
@@ -136,9 +148,18 @@ and `{ type: "dislike" }`.
 ## Example and tests
 
 ```bash
-cd examples/typescript && npm install && npm start
-cd sdks/typescript && npm install && npm test
+just run-typescript
+just test--typescript-sdk
 ```
 
-The test suite loads `models/conformance.json` and verifies the SDK against the
-legacy fixture, including one-shot `generateFeed` and model-load error handling.
+The direct Bun commands from the repository root are:
+
+```bash
+bun run --cwd sdks/typescript build
+bun run --cwd examples/typescript start
+bun run --cwd sdks/typescript test
+```
+
+The test suite builds the package with Bun and runs `bun test` against
+`models/conformance.json`, verifying the SDK against the legacy fixture,
+including one-shot `generateFeed`, session reuse, and model-load error handling.

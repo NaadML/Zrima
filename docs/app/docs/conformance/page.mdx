@@ -25,10 +25,14 @@ events used to produce those expectations.
 
 | Implementation | Command | Notes |
 | --- | --- | --- |
-| Python reference core | `.venv/bin/python -m pytest core/tests` | Also checks ONNX vs Python ranker |
+| Python reference core | `just test-python` | Also checks ONNX vs Python ranker |
 | ONNX model | included in Python test suite (or run via SDKs) | Input/output names and shapes, scores, ordering, custom weights |
-| Rust SDK | `cd sdks/rust && cargo test` | Runs through embedded ONNX + `ort` |
-| TypeScript SDK | `cd sdks/typescript && npm test` | Builds with `tsc`, runs through bundled ONNX + `onnxruntime-node` |
+| Rust SDK | `just test--rust-sdk` | Runs through embedded ONNX + `ort` |
+| TypeScript SDK | `just test--typescript-sdk` | Builds with Bun, runs `bun test` through bundled ONNX + `onnxruntime-node` |
+
+The equivalent direct commands are `.venv/bin/python -m pytest core/tests`,
+`cargo test -p zrima`, and `bun run --cwd sdks/typescript test` from the
+repository root.
 
 ## Tolerances
 

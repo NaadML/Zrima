@@ -18,7 +18,7 @@ Python reference core  ──export──▶  models/zrima-scoring.onnx
                      ┌──────────────────────┴──────────────────────┐
                      ▼                                             ▼
           sdks/rust (embeds ONNX)                    sdks/typescript (bundles ONNX)
-          ONNX Runtime via ort                        ONNX Runtime via onnxruntime-node
+          ONNX Runtime via ort                        Bun + onnxruntime-node
 ```
 
 Applications install an SDK, reuse a process-wide (or cached) ONNX Runtime
@@ -36,8 +36,9 @@ and metrics - while hiding tensor shaping and model wiring.
 | `models/manifest.json` | Model inputs, outputs, weight order, SHA-256 |
 | `models/conformance.json` | Legacy engine fixture used by every implementation |
 | `sdks/rust/` | Rust SDK crate `zrima` with embedded ONNX model |
-| `sdks/typescript/` | TypeScript package `@zrima/sdk` with bundled ONNX model |
+| `sdks/typescript/` | TypeScript package `@zrima/sdk` for Bun with bundled ONNX model |
 | `examples/` | Runnable Python, Rust, and TypeScript demos |
+| `justfile` | Development, build, test, packaging, and deployment recipes |
 | `docs/` | This Next.js + MDX documentation site |
 
 ## What ONNX does, and what the SDKs do

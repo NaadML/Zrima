@@ -2,11 +2,17 @@
 
 TypeScript SDK for the Zrima recommendation engine. The package bundles the
 compiled ONNX scoring model (`models/zrima-scoring.onnx`) and executes it with
-`onnxruntime-node`. No Python runtime or Python package is required.
+`onnxruntime-node` under Bun. No Python runtime or Python package is required.
 
 ## Install
 
-Within this repository:
+Within this repository, install all workspaces from the repository root:
+
+```bash
+bun install
+```
+
+Or reference the package from another package's `package.json`:
 
 ```json
 {
@@ -17,10 +23,10 @@ Within this repository:
 ```
 
 ```bash
-npm install
+bun install
 ```
 
-Requires Node.js 18 or newer. The package ships compiled ESM output, type
+Requires Bun 1.1 or newer. The package ships compiled ESM output, type
 declarations, and the ONNX model.
 
 ## Usage
@@ -51,13 +57,18 @@ The bundled model is resolved relative to the package. Pass `modelPath`, set
 `ZRIMA_MODEL_PATH`, or use `Ranker.createFromBytes` to load a different graph.
 Failures throw `ZrimaError` with codes such as `MODEL_LOAD` or `INFERENCE`.
 
-## Test
+## Build and test
 
 ```bash
-npm install
-npm test
+# From the repository root
+bun run --cwd sdks/typescript build
+bun run --cwd sdks/typescript typecheck
+bun run --cwd sdks/typescript test
 ```
 
-The suite builds with `tsc` and runs Node's test runner against
+Or with just: `just build--typescript-sdk`, `just check--typescript-sdk`, and
+`just test--typescript-sdk`.
+
+The suite builds the package with Bun and runs `bun test` against
 `../../models/conformance.json`, the fixture generated from the original Rust
 engine.

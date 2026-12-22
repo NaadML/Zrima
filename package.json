@@ -1,0 +1,12 @@
+{
+  "name": "zrima",
+  "private": true,
+  "workspaces": [
+    "sdks/typescript",
+    "examples/typescript",
+    "docs"
+  ],
+  "trustedDependencies": [
+    "onnxruntime-node"
+  ]
+}

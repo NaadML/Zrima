@@ -13,8 +13,9 @@ node_modules/
 dist/
 .next/
 out/
+.bun/
 *.tsbuildinfo
-npm-debug.log*
+bun-error.log
 
 # Rust
 target/

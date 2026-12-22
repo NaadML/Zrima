@@ -5,19 +5,20 @@ import {
   Ranker,
   UserProfile,
   VideoIndex,
+  type Video,
 } from "@zrima/sdk";
 
 function video(
-  id,
-  creatorId,
-  tags,
-  category,
-  views,
-  likes,
-  shares,
-  durationSecs,
-  createdAt,
-) {
+  id: string,
+  creatorId: string,
+  tags: string[],
+  category: string,
+  views: number,
+  likes: number,
+  shares: number,
+  durationSecs: number,
+  createdAt: number,
+): Video {
   return {
     id,
     creatorId,
@@ -31,7 +32,7 @@ function video(
   };
 }
 
-function demoVideos() {
+function demoVideos(): Video[] {
   return [
     video("v1", "c1", ["rust", "programming"], "tech", 5000, 300, 40, 600, 1_700_000_000),
     video("v2", "c2", ["cooking", "recipe"], "food", 1200, 80, 5, 480, 1_700_000_100),
@@ -64,9 +65,9 @@ metrics.impressions += 1;
 metrics.clicks += 1;
 
 for (const interaction of [
-  { type: "view", watchDurationSecs: top.durationSecs },
-  { type: "like" },
-  { type: "share" },
+  { type: "view" as const, watchDurationSecs: top.durationSecs },
+  { type: "like" as const },
+  { type: "share" as const },
 ]) {
   const event = {
     userId: user.id,

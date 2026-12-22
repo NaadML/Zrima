@@ -11,7 +11,7 @@ The compiled artifact is a small float32 ONNX graph at
 | `models/zrima-scoring.onnx` | Executable scoring graph |
 | `models/manifest.json` | Metadata, tensor contract, weight order, SHA-256 |
 | `sdks/rust/models/zrima-scoring.onnx` | Copy embedded into the Rust crate |
-| `sdks/typescript/models/zrima-scoring.onnx` | Copy bundled in the npm package |
+| `sdks/typescript/models/zrima-scoring.onnx` | Copy bundled in the `@zrima/sdk` package |
 | `docs/public/zrima-scoring.onnx` | Download copy served by this docs site |
 
 All copies are byte-identical and are refreshed by the exporter.
@@ -66,6 +66,8 @@ dynamic batch and tag axes, verifies metadata, records the SHA-256 in
 `models/manifest.json`, and syncs the artifact into both SDKs and the docs site:
 
 ```bash
+just build-onnx
+# or:
 .venv/bin/python core/scripts/export_onnx.py
 ```
 
@@ -85,13 +87,13 @@ input; custom weights are passed to the graph at inference time through the
   session. On Linux musl targets the crate uses `ort`'s dynamic loader to attach
   to the system ONNX Runtime (1.30+), with `ZRIMA_ORT_DYLIB` /
   `ORT_DYLIB_PATH` overrides.
-- **TypeScript SDK:** the package ships `models/zrima-scoring.onnx`.
-  `Ranker.create()` resolves it relative to the installed package and reuses a
-  cached `onnxruntime-node` inference session for that resolved model path;
-  custom weights do not create a new session, and `generateFeed` benefits from
-  the same cache. No Python dependency. Override the path with `modelPath`, the
-  `ZRIMA_MODEL_PATH` environment variable, or supply raw bytes via
-  `Ranker.createFromBytes` (which gets its own session).
+- **TypeScript SDK:** the package ships `models/zrima-scoring.onnx` and runs on
+  Bun with `onnxruntime-node`. `Ranker.create()` resolves the model relative to
+  the installed package and reuses a cached `onnxruntime-node` inference session
+  for that resolved model path; custom weights do not create a new session, and
+  `generateFeed` benefits from the same cache. No Python dependency. Override
+  the path with `modelPath`, the `ZRIMA_MODEL_PATH` environment variable, or
+  supply raw bytes via `Ranker.createFromBytes` (which gets its own session).
 
 ## Error behaviour
 

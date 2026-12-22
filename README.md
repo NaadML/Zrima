@@ -13,7 +13,7 @@ models/zrima-scoring.onnx   compiled scoring graph (shared artifact)
 core/zrima/                 Python reference core (1:1 port of legacy Rust)
         |
         +--> sdks/rust/     Rust SDK: embeds ONNX, runs ort + native engine logic
-        +--> sdks/typescript/ TypeScript SDK: ships ONNX, runs onnxruntime-node + native engine logic
+        +--> sdks/typescript/ TypeScript SDK: ships ONNX, runs onnxruntime-node under Bun + native engine logic
 ```
 
 The numeric scoring function (`Ranker.score`) is exported to ONNX. Graph and
@@ -27,12 +27,38 @@ Python core.
 | Path | Purpose |
 | --- | --- |
 | `Cargo.toml` | Cargo workspace containing `sdks/rust` and `examples/rust` |
+| `justfile` | Development, build, test, packaging, and deployment recipes |
 | `models/` | Compiled ONNX scoring model, manifest, and legacy conformance fixture |
 | `core/` | Python reference core and ONNX exporter |
 | `sdks/rust/` | Rust SDK crate (`zrima`) with embedded ONNX model |
 | `sdks/typescript/` | TypeScript SDK (`@zrima/sdk`) with bundled ONNX model |
 | `examples/` | Runnable Python, Rust, and TypeScript demos |
 | `docs/` | Documentation site built with Next.js and MDX |
+
+## Development with just
+
+The root `justfile` drives local development, builds, tests, packaging, and
+deployment. Recipe names follow `action-target`: single-word targets use one
+dash (`build-onnx`), and multi-word targets use `--` to mark the boundary
+(`test--rust-sdk`).
+
+```bash
+just install-all   # Bun workspace dependencies, Cargo crates, and Python venv
+just verify-all    # type checks, tests, demos, and docs build
+just --list        # show every recipe
+```
+
+Common tasks:
+
+| Recipe | Purpose |
+| --- | --- |
+| `just build-onnx` | Regenerate the ONNX model and sync SDK/docs copies |
+| `just build--typescript-sdk` | Build `@zrima/sdk` with Bun |
+| `just dev-docs` | Run the docs site at `http://localhost:3000` |
+| `just test-python` / `just test--rust-sdk` / `just test--typescript-sdk` | Run one implementation suite |
+| `just test-all` | Run every suite, demo, and docs build |
+| `just pack-all` | Build Python, Rust, and TypeScript packages |
+| `just deploy-docs` | Export static docs and deploy to Cloudflare Pages |
 
 ## Quick start
 
@@ -44,6 +70,8 @@ uv pip install --python .venv/bin/python -e "core[dev]"
 .venv/bin/python -m pytest core/tests
 .venv/bin/python examples/python/demo.py
 ```
+
+Or with just: `just install-python`, `just test-python`, and `just run-python`.
 
 ### Rust SDK
 
@@ -82,6 +110,8 @@ cd examples/rust && cargo run
 cd sdks/rust && cargo test
 ```
 
+Or from the repository root: `just run-rust` and `just test--rust-sdk`.
+
 The SDK embeds `sdks/rust/models/zrima-scoring.onnx` at compile time and executes
 it through ONNX Runtime (`ort`). No Python process or interpreter is involved.
 The embedded model's ONNX session is created once per process and shared by
@@ -105,17 +135,26 @@ const page = await engine.generate(user, videos, index, 20, 0, now);
 ```
 
 ```bash
-cd examples/typescript && npm install && npm start
-cd sdks/typescript && npm install && npm test
+# From the repository root
+bun install
+bun run --cwd sdks/typescript build
+bun run --cwd examples/typescript start
+bun run --cwd sdks/typescript test
 ```
 
+Or with just: `just install-deps`, `just run-typescript`, and
+`just test--typescript-sdk`.
+
 The package bundles `sdks/typescript/models/zrima-scoring.onnx` and uses
-`onnxruntime-node` directly. Set `ZRIMA_MODEL_PATH` or pass `modelPath` to load a
-different ONNX model. No Python process or interpreter is involved.
+`onnxruntime-node` directly under Bun. Set `ZRIMA_MODEL_PATH` or pass
+`modelPath` to load a different ONNX model. No Python process or interpreter is
+involved.
 
 ## Regenerate the ONNX model
 
 ```bash
+just build-onnx
+# or:
 .venv/bin/python core/scripts/export_onnx.py
 ```
 
@@ -126,11 +165,16 @@ both SDK packages and `docs/public/`.
 ## Documentation
 
 ```bash
-cd docs && npm install && npm run dev
+just dev-docs
+# or:
+bun install
+bun run --cwd docs dev
 ```
 
 The docs site lives in `docs/` and covers the architecture, model contract, all
-three implementations, and conformance testing. Build it with `npm run build`.
+three implementations, and conformance testing. Build it with
+`just build-docs` (or `bun run --cwd docs build`), and export it statically with
+`just build--docs-static`.
 
 ## Conformance
 
@@ -138,4 +182,4 @@ three implementations, and conformance testing. Build it with `npm run build`.
 `88a250c` before the port. The Python core, ONNX model, Rust SDK, and TypeScript
 SDK are all checked against the same fixture: scores (including float32 bit
 patterns), ranked order, diversified order, feed pages and cursors, index
-contents, profile updates, and metrics.
+contents, profile updates, and metrics. Run every suite with `just test-all`.

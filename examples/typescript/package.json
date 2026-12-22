@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node src/demo.mjs"
+    "start": "bun src/demo.ts"
   },
   "dependencies": {
-    "@zrima/sdk": "file:../../sdks/typescript"
+    "@zrima/sdk": "workspace:*"
   }
 }
